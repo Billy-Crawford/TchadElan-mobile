@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/horizon_colors.dart';
 import '../../../core/widgets/horizon_card.dart';
+import '../../../core/widgets/horizon_pressable.dart';
 import '../../../core/widgets/horizon_status_badge.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -26,7 +27,7 @@ class HomeScreen extends StatelessWidget {
           HorizonCard(
             highlightBorder: true,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
                   'Découvre les filières qui te correspondent',
@@ -39,13 +40,21 @@ class HomeScreen extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 16),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: HorizonColors.amber,
-                    foregroundColor: HorizonColors.textPrimary,
+                HorizonPressable(
+                  haptic: HorizonHapticKind.light,
+                  onTap: () => context.push('/orientation/onboarding'),
+                  child: SizedBox(
+                    height: 50,
+                    child: ElevatedButton(
+                      key: const Key('home_start_orientation_button'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: HorizonColors.amber,
+                        foregroundColor: HorizonColors.textPrimary,
+                      ),
+                      onPressed: () => context.push('/orientation/onboarding'),
+                      child: const Text('Lancer mon test d’orientation'),
+                    ),
                   ),
-                  onPressed: () => context.go('/explore'),
-                  child: const Text('Explorer les débouchés'),
                 ),
               ],
             ),

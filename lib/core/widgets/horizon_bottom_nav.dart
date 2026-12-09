@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/horizon_colors.dart';
 
@@ -105,10 +106,14 @@ class _NavTabButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = isActive ? HorizonColors.primary : HorizonColors.textMuted;
+    final disableAnim = MediaQuery.disableAnimationsOf(context);
 
     return Expanded(
       child: InkWell(
-        onTap: onTap,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
           child: Column(
@@ -120,13 +125,17 @@ class _NavTabButton extends StatelessWidget {
                 size: 22,
               ),
               const SizedBox(height: 3),
-              Container(
+              AnimatedContainer(
                 key: isActive ? const Key('active_nav_amber_dot') : null,
-                width: 5,
+                duration: disableAnim
+                    ? Duration.zero
+                    : const Duration(milliseconds: 180),
+                curve: Curves.easeOutCubic,
+                width: isActive ? 6 : 0,
                 height: 5,
                 decoration: BoxDecoration(
                   color: isActive ? HorizonColors.amber : Colors.transparent,
-                  shape: BoxShape.circle,
+                  borderRadius: BorderRadius.circular(999),
                 ),
               ),
               const SizedBox(height: 2),

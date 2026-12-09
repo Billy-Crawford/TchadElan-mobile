@@ -1,9 +1,9 @@
-import 'dart:ui';
-
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/app_config.dart';
+import '../logging/app_logger.dart';
 import 'token_storage.dart';
 
 const _publicAuthPaths = <String>{
@@ -24,6 +24,7 @@ Dio createApiDio({
   required TokenStorage tokenStorage,
   Dio? refreshDio,
   VoidCallback? onSessionExpired,
+  AppLogger logger = const AppLogger(name: 'tchadelan.api'),
 }) {
   final baseOptions = BaseOptions(
     baseUrl: config.apiBaseUrl,
@@ -55,12 +56,17 @@ Dio createApiDio({
         final alreadyRetried = reqOptions.extra['_retried'] == true;
 
         if (statusCode != 401 || _isPublicAuthPath(reqOptions.path) || alreadyRetried) {
+          logger.warning('http_error', {
+            'path': reqOptions.path,
+            'status': statusCode,
+          });
           handler.next(err);
           return;
         }
 
         final refreshToken = await tokenStorage.readRefreshToken();
         if (refreshToken == null || refreshToken.isEmpty) {
+          logger.warning('jwt_refresh_missing', {'path': reqOptions.path});
           await tokenStorage.clear();
           onSessionExpired?.call();
           handler.next(err);
@@ -77,6 +83,7 @@ Dio createApiDio({
           final rotatedRefresh = (body?['refresh'] as String?) ?? refreshToken;
 
           if (newAccess == null || newAccess.isEmpty) {
+            logger.warning('jwt_refresh_empty_access', {'path': reqOptions.path});
             await tokenStorage.clear();
             onSessionExpired?.call();
             handler.next(err);
@@ -84,6 +91,7 @@ Dio createApiDio({
           }
 
           await tokenStorage.saveTokens(access: newAccess, refresh: rotatedRefresh);
+          logger.info('jwt_refreshed', {'path': reqOptions.path});
 
           reqOptions.headers['Authorization'] = 'Bearer $newAccess';
           reqOptions.extra['_retried'] = true;
@@ -91,6 +99,7 @@ Dio createApiDio({
           final retriedResponse = await dio.fetch<dynamic>(reqOptions);
           handler.resolve(retriedResponse);
         } catch (_) {
+          logger.warning('jwt_refresh_failed', {'path': reqOptions.path});
           await tokenStorage.clear();
           onSessionExpired?.call();
           handler.next(err);
@@ -110,7 +119,16 @@ final tokenStorageProvider = Provider<TokenStorage>((ref) {
   return SecureTokenStorage();
 });
 
-final sessionExpiredCallbackProvider = Provider<VoidCallback?>((ref) => null);
+final sessionExpiredNotifierProvider = Provider<ValueNotifier<int>>((ref) {
+  final notifier = ValueNotifier<int>(0);
+  ref.onDispose(notifier.dispose);
+  return notifier;
+});
+
+final sessionExpiredCallbackProvider = Provider<VoidCallback?>((ref) {
+  final expiredNotifier = ref.watch(sessionExpiredNotifierProvider);
+  return () => expiredNotifier.value++;
+});
 
 final apiDioProvider = Provider<Dio>((ref) {
   final config = ref.watch(appConfigProvider);

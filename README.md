@@ -6,7 +6,7 @@ Design System : **N'Djamena Horizon** (`#F8FAFC` / `#1E3A8A` / `#F59E0B`), optim
 
 ## Prérequis locaux
 
-- Flutter SDK stable (`>= 3.41`)
+- Flutter SDK stable (`>= 3.41`) et **JDK 21** (si Android Studio embarque JDK 25, configurer `flutter config --jdk-dir /Library/Java/JavaVirtualMachines/openjdk-21.jdk/Contents/Home`)
 - Backend TchadElan lancé localement (`http://127.0.0.1:8000`)
 - Appareil Android (ex. Samsung Galaxy Note 9) avec débogage USB activé
 
@@ -44,5 +44,16 @@ flutter run --dart-define=API_BASE_URL=https://api.tchadelan.td
 - `lib/core/widgets/` : composants réutilisables (`HorizonCard`, `HorizonStatusBadge`, `HorizonBottomNav`)
 - `lib/core/network/` : client `Dio` avec stockage chiffré JWT (`SecureTokenStorage`) et rafraîchissement automatique sur `401`
 - `lib/core/cache/` : store JSON hors-ligne `EF-18` (`SharedPrefsOfflineCacheStore`)
+- `lib/core/logging/` : logger structuré zéro PII (`AppLogger`)
 - `lib/core/router/` : routage `go_router` avec garde d'authentification et Bottom Tab Bar 5 onglets
 - `lib/features/` : modules fonctionnels (`auth`, `home`, `chat`, `explore`, `dossiers`, `profile`)
+
+## Documentation vivante & Journalisation (`docs/`)
+
+- [`AGENTS.md`](AGENTS.md) : charte qualité, sécurité et design mobile
+- [`docs/TASKS.md`](docs/TASKS.md) : suivi de l'avancement Mobile V1/V2/V3
+- [`docs/CHANGELOG.md`](docs/CHANGELOG.md) : historique daté des modifications
+- [`docs/ERRORS.md`](docs/ERRORS.md) : journal des bugs & incidents (`MOB-ERR-XXX`)
+- [`docs/DECISIONS.md`](docs/DECISIONS.md) : décisions d'architecture (`MOB-ADR-XXX`)
+- [`docs/NAPKIN.md`](docs/NAPKIN.md) : mémoire active condensée (`< 150` lignes)
+- [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) : tokens *N'Djamena Horizon × Apple HIG Craft*

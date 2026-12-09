@@ -1,0 +1,25 @@
+# Changelog — TchadElan Mobile (Flutter)
+
+Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Chaque évolution notable est consignée ici avec sa date (`YYYY-MM-DD`).
+
+## [Unreleased]
+
+### Added — 2026-12-09 (`V1-MOB-01` — Socle Flutter & Design System *N'Djamena Horizon*)
+- Initialisation du projet Flutter `tchadelan_mobile` (`minSdk = 23`, `INTERNET` + `usesCleartextTraffic` debug-only pour `adb reverse` sur Samsung Galaxy Note 9).
+- Thème Material 3 **N'Djamena Horizon** (`HorizonColors`, `buildHorizonTheme`, `HorizonCard`, `HorizonStatusBadge`, `HorizonBottomNav` 5 onglets avec point indicateur ambre).
+- Réseau & hors-ligne `EF-18` : `SecureTokenStorage` (Keystore/Keychain), `createApiDio` avec `QueuedInterceptorsWrapper` (refresh JWT auto sur `401`), `ApiException`, `SharedPrefsOfflineCacheStore`.
+- Routage `go_router` (`StatefulShellRoute.indexedStack`) avec garde JWT Riverpod (`AuthSessionNotifier`) et 8 tests unitaires/widgets verts.
+
+### Added — 2026-12-09 (Journalisation & Artisanat UI façon Apple)
+- Mise en place du système complet de documentation vivante autonome dans `mobile/docs/` (`TASKS.md`, `CHANGELOG.md`, `ERRORS.md`, `DECISIONS.md`, `NAPKIN.md`, `DESIGN_SYSTEM.md`) et charte `mobile/AGENTS.md`.
+- Ajout de [`AppLogger`](../lib/core/logging/app_logger.dart) (journal structuré runtime avec masquage automatique des secrets/PII) branché sur le client HTTP `Dio`.
+- Ajout de [`HorizonPressable`](../lib/core/widgets/horizon_pressable.dart) (compression tactile `0.975` sur `100ms`, respect de `disableAnimations`) et retour haptique Apple (`HapticFeedback.selectionClick`) sur [`HorizonBottomNav`](../lib/core/widgets/horizon_bottom_nav.dart).
+- Vérification qualité UI sur écran étroit (`360×640` à `textScaler 1.3x`) sans aucun débordement.
+
+### Added — 2026-12-09 (Jalon M2 — `V1-MOB-02` Auth gratuite & Test RIASEC)
+- Authentification complète (`AuthRepository`, `AuthSessionNotifier` connecté au signal d'expiration JWT, `AuthLandingScreen`, `LoginScreen` avec gestion `403` activation, `RegisterScreen` avec téléphone `+235` & modale CGU Apple-style, `VerifyEmailScreen` activation/renvoi).
+- Onboarding profil scolaire (`OnboardingProfileScreen` `EF-10` : classe, série, matières, mobilité, budget) et questionnaire RIASEC interactif (`OrientationTestScreen` 4 états + `HorizonPressable` Likert, `OrientationResultScreen` classement 100 % neutre & chiffres tabulaires `EF-11`).
+- Tests unitaires & widgets (`auth_flow_test.dart`, `orientation_flow_test.dart`) incluant la validation `360×640` à `textScaler 1.3x`.
+
+### Fixed — 2026-12-09 (`MOB-ERR-001` — Compatibilité JDK 21 / Gradle 8.14)
+- Basculement du JDK Flutter vers `OpenJDK 21.0.11` (le JBR `25.0.4.1` d'Android Studio bloquant Gradle `8.14`) et validation complète de `flutter build apk --debug`.

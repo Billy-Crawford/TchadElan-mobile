@@ -4,10 +4,17 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/application/auth_session_provider.dart';
 import '../../features/auth/presentation/auth_landing_screen.dart';
+import '../../features/auth/presentation/login_screen.dart';
+import '../../features/auth/presentation/register_screen.dart';
+import '../../features/auth/presentation/verify_email_screen.dart';
 import '../../features/chat/presentation/chat_screen.dart';
 import '../../features/dossiers/presentation/dossiers_screen.dart';
 import '../../features/explore/presentation/explore_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/orientation/domain/orientation_models.dart';
+import '../../features/orientation/presentation/onboarding_profile_screen.dart';
+import '../../features/orientation/presentation/orientation_result_screen.dart';
+import '../../features/orientation/presentation/orientation_test_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../theme/horizon_colors.dart';
 import '../widgets/horizon_bottom_nav.dart';
@@ -44,9 +51,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return location == '/splash' ? null : '/splash';
       }
       if (status == AuthStatus.unauthenticated) {
-        return location == '/auth' ? null : '/auth';
+        return location.startsWith('/auth') ? null : '/auth';
       }
-      if (location == '/auth' || location == '/splash') {
+      if (location == '/splash' || location.startsWith('/auth')) {
+        return '/home';
+      }
+      if (location == '/orientation/result' && state.extra is! OrientationSessionResult) {
         return '/home';
       }
       return null;
@@ -59,6 +69,38 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/auth',
         builder: (context, state) => const AuthLandingScreen(),
+        routes: [
+          GoRoute(
+            path: 'login',
+            builder: (context, state) => LoginScreen(
+              initialIdentifier: state.uri.queryParameters['email'],
+            ),
+          ),
+          GoRoute(
+            path: 'register',
+            builder: (context, state) => const RegisterScreen(),
+          ),
+          GoRoute(
+            path: 'verify-email',
+            builder: (context, state) => VerifyEmailScreen(
+              initialEmail: state.uri.queryParameters['email'],
+            ),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/orientation/onboarding',
+        builder: (context, state) => const OnboardingProfileScreen(),
+      ),
+      GoRoute(
+        path: '/orientation/test',
+        builder: (context, state) => const OrientationTestScreen(),
+      ),
+      GoRoute(
+        path: '/orientation/result',
+        builder: (context, state) => OrientationResultScreen(
+          result: state.extra! as OrientationSessionResult,
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => _MainShellScaffold(
