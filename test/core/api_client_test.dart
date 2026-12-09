@@ -136,4 +136,40 @@ void main() {
     expect(parsed.code, 'daily_chat_quota_exceeded');
     expect(parsed.message, contains('limite quotidienne'));
   });
+
+  test('token refresh preserves persist: false when user chose not to stay signed in',
+      () async {
+    final storage = InMemoryTokenStorage();
+    await storage.saveTokens(
+      access: 'ephemeral-access',
+      refresh: 'ephemeral-refresh',
+      persist: false,
+    );
+
+    const config = AppConfig(apiBaseUrl: 'https://api.test.td');
+    final refreshDio = Dio(BaseOptions(baseUrl: config.apiBaseUrl));
+    refreshDio.httpClientAdapter = _FakeHttpAdapter(
+      (_) => _jsonResponse({'access': 'new-ephemeral', 'refresh': 'new-ref'}, 200),
+    );
+
+    final dio = createApiDio(
+      config: config,
+      tokenStorage: storage,
+      refreshDio: refreshDio,
+    );
+
+    var calls = 0;
+    dio.httpClientAdapter = _FakeHttpAdapter((_) {
+      calls++;
+      if (calls == 1) {
+        return _jsonResponse({'detail': 'expired'}, 401);
+      }
+      return _jsonResponse({'ok': true}, 200);
+    });
+
+    await dio.get<dynamic>('/api/v1/me/profile/');
+    expect(storage.persistMode, isFalse);
+    expect(storage.lastPersistedArg, isNull);
+    expect(await storage.readAccessToken(), 'new-ephemeral');
+  });
 }

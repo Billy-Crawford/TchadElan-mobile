@@ -57,6 +57,19 @@ void main() {
 
     var questionFetchCount = 0;
     dio.httpClientAdapter = _OrientationAdapter((options) {
+      if (options.path == '/api/v1/auth/me/') {
+        return _json({
+          'id': 'u-1',
+          'email': 'moussa@example.td',
+          'first_name': 'Moussa',
+          'last_name': 'Ali',
+          'role': 'student',
+          'is_email_verified': true,
+        }, 200);
+      }
+      if (options.path == '/api/v1/orientation/sessions/' && options.method == 'GET') {
+        return _json({'results': <dynamic>[]}, 200);
+      }
       if (options.path == '/api/v1/me/profile/' && options.method == 'GET') {
         return _json({
           'grade_level': 'terminale',
@@ -145,7 +158,14 @@ void main() {
     await tester.pumpAndSettle();
 
     // 1. Lancer depuis Accueil -> Onboarding
-    await tester.tap(find.byKey(const Key('home_start_orientation_button')));
+    final startFinder = find.byKey(const Key('home_start_orientation_button'));
+    await tester.dragUntilVisible(
+      startFinder,
+      find.byType(ListView),
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(startFinder);
     await tester.pumpAndSettle();
     expect(find.text('Mon profil scolaire'), findsOneWidget);
 

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/horizon_colors.dart';
 
-/// Surface carte Niveau 1 du design system N'Djamena Horizon.
+/// Surface carte Niveau 1/2 (squircles continus + élévation teintée indigo).
 class HorizonCard extends StatelessWidget {
   const HorizonCard({
     super.key,
@@ -10,38 +10,44 @@ class HorizonCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(16),
     this.onTap,
     this.highlightBorder = false,
+    this.tonal = false,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
   final bool highlightBorder;
+  final bool tonal;
 
   @override
   Widget build(BuildContext context) {
     final borderColor = highlightBorder
-        ? HorizonColors.primary.withValues(alpha: 0.25)
-        : HorizonColors.cardBorder;
+        ? HorizonColors.primary.withValues(alpha: 0.24)
+        : (tonal ? HorizonColors.surfaceContainer : HorizonColors.cardBorder);
 
     return Container(
-      decoration: BoxDecoration(
-        color: HorizonColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: borderColor, width: 1),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A1E293B),
-            blurRadius: 10,
-            offset: Offset(0, 3),
-          ),
-        ],
+      decoration: ShapeDecoration(
+        color: tonal ? HorizonColors.surfaceLow : HorizonColors.surface,
+        shape: ContinuousRectangleBorder(
+          borderRadius: BorderRadius.circular(32),
+          side: BorderSide(color: borderColor, width: 1),
+        ),
+        shadows: tonal
+            ? null
+            : const [
+                BoxShadow(
+                  color: Color(0x0D1E3A8A),
+                  blurRadius: 16,
+                  offset: Offset(0, 5),
+                ),
+              ],
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           child: Padding(padding: padding, child: child),
         ),
       ),

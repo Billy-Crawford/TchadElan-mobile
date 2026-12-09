@@ -24,6 +24,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _passwordCtrl = TextEditingController();
 
   bool _obscurePassword = true;
+  bool _rememberMe = false;
   bool _submitting = false;
   String? _errorMessage;
   bool _needsActivation = false;
@@ -55,6 +56,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       await ref.read(authSessionProvider.notifier).login(
             identifier: _identifierCtrl.text,
             password: _passwordCtrl.text,
+            rememberMe: _rememberMe,
           );
       HapticFeedback.mediumImpact();
     } on ApiException catch (e) {
@@ -87,10 +89,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  'Content de te revoir',
-                  style: textTheme.headlineSmall,
-                ),
+                Text('Content de te revoir', style: textTheme.headlineSmall),
                 const SizedBox(height: 6),
                 Text(
                   'Connecte-toi avec ton e-mail ou ton numéro tchadien (+235).',
@@ -164,25 +163,63 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           return null;
                         },
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 12),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: HorizonColors.surfaceLow,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: SwitchListTile.adaptive(
+                          key: const Key('login_remember_me_switch'),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 2,
+                          ),
+                          value: _rememberMe,
+                          activeThumbColor: HorizonColors.primary,
+                          title: const Text(
+                            'Rester connecté sur cet appareil',
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: HorizonColors.textPrimary,
+                            ),
+                          ),
+                          subtitle: const Text(
+                            'Laisse désactivé si ce téléphone est partagé.',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: HorizonColors.textSecondary,
+                            ),
+                          ),
+                          onChanged: (val) {
+                            HapticFeedback.selectionClick();
+                            setState(() => _rememberMe = val);
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 18),
                       HorizonPressable(
                         haptic: HorizonHapticKind.light,
                         onTap: _submitting ? null : _submit,
-                        child: SizedBox(
-                          height: 52,
-                          child: ElevatedButton(
-                            key: const Key('login_submit_button'),
-                            onPressed: _submitting ? null : _submit,
-                            child: _submitting
-                                ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2.2,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : const Text('Se connecter'),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 52),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              key: const Key('login_submit_button'),
+                              onPressed: _submitting ? null : _submit,
+                              child: _submitting
+                                  ? const SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2.2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : const Text('Se connecter'),
+                            ),
                           ),
                         ),
                       ),

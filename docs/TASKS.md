@@ -1,16 +1,16 @@
 # Liste des Tâches — TchadElan Mobile (Flutter)
 
-**Avancement Mobile V1 : 2 / 7 tâches terminées (29 %)**
+**Avancement Mobile V1 : 4 / 7 tâches terminées (57 %)**
 
 > Règle : cocher `[x]` uniquement après `flutter analyze` (`No issues found!`) + `flutter test` verts après la dernière édition, puis mettre à jour le compteur ci-dessus et `CHANGELOG.md`.
 
 ---
 
-## V1 — Application Mobile Élève (2 / 7)
+## V1 — Application Mobile Élève (4 / 7)
 - [x] `V1-MOB-01` Socle Flutter, thème *N'Djamena Horizon*, Bottom Tab Bar 5 onglets, client JWT `Dio`, cache hors-ligne `EF-18`, journalisation `docs/` & `AppLogger`
 - [x] `V1-MOB-02` Écrans Auth (`EF-04` : inscription tél `+235` + CGU, connexion e-mail/tél, renvoi activation) & Onboarding / Test RIASEC 18 questions (`EF-10`, `EF-11`)
-- [ ] `V1-MOB-03` Dashboard Élève (progression profil, accès Chat IA, filières recommandées neutres)
-- [ ] `V1-MOB-04` Chat Conseiller IA (streaming SSE `/ask-stream/`, suggestions, citations cliquables + date vérif, refus `EF-23` & quota)
+- [x] `V1-MOB-03` Dashboard Élève (progression profil, accès Chat IA, filières recommandées neutres)
+- [x] `V1-MOB-04` Chat Conseiller IA (streaming SSE `/ask-stream/`, suggestions, citations cliquables + date vérif, refus `EF-23` & quota)
 - [ ] `V1-MOB-05` Annuaire & Fiches Filières/Métiers/Établissements (`EF-12`, `EF-13`) + cache hors-ligne réel (`EF-18`)
 - [ ] `V1-MOB-06` Demandes de contact avec consentement explicite (`EF-16`), suivi des demandes et guides dossier (`EF-17`)
 - [ ] `V1-MOB-07` Profil élève évolutif & historique d'orientation (`EF-15`) + tests complets `360×640` / réseau lent sur Samsung Note 9

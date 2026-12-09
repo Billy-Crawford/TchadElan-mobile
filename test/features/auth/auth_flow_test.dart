@@ -127,6 +127,27 @@ void main() {
           },
         }, 200);
       }
+      if (options.path == '/api/v1/auth/me/') {
+        return _json({
+          'id': 'u-1',
+          'email': 'moussa.ali@example.td',
+          'first_name': 'Moussa',
+          'last_name': 'Ali',
+          'role': 'student',
+          'is_email_verified': true,
+        }, 200);
+      }
+      if (options.path == '/api/v1/me/profile/') {
+        return _json({
+          'grade_level': 'terminale',
+          'series': 'C',
+          'mobility_preference': 'tchad_only',
+          'completion_percentage': 40,
+        }, 200);
+      }
+      if (options.path == '/api/v1/orientation/sessions/') {
+        return _json({'results': <dynamic>[]}, 200);
+      }
       return _json({'detail': 'Not found'}, 404);
     });
 
@@ -191,6 +212,7 @@ void main() {
 
     expect(find.text('TchadElan — Accueil'), findsOneWidget);
     expect(await tokenStorage.readAccessToken(), 'jwt-access-ok');
+    expect(tokenStorage.lastPersistedArg, isFalse);
   });
 
   testWidgets('LoginScreen and RegisterScreen have zero overflow at 360x640 (1.3x)',

@@ -23,3 +23,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Cha
 
 ### Fixed — 2026-12-09 (`MOB-ERR-001` — Compatibilité JDK 21 / Gradle 8.14)
 - Basculement du JDK Flutter vers `OpenJDK 21.0.11` (le JBR `25.0.4.1` d'Android Studio bloquant Gradle `8.14`) et validation complète de `flutter build apk --debug`.
+
+### Added & Changed — 2026-12-09 (Design System 2.0, Session "Rester connecté", `V1-MOB-03` & `V1-MOB-04`)
+- Refonte visuelle *N'Djamena Horizon 2.0* inspirée des maquettes Stitch (`HorizonColors` tonal `#F8F9FF` / `#00236F` / `#FEA619`, cartes squircles `ContinuousRectangleBorder` à ombre indigo douce, barre de navigation à pillule active).
+- Contrôle explicite de persistance de session dans `TokenStorage` + switch **"Rester connecté sur cet appareil"** dans `LoginScreen` (désactivé par défaut pour téléphones partagés en famille).
+- Implémentation complète du **Dashboard Élève (`V1-MOB-03`)** (`dashboardDataProvider`, accueil personnalisé, barre de progression bicolore, carte gradient Conseiller IA, carrousel de filières recommandées + fiche modale).
+- Implémentation complète du **Chat Conseiller IA (`V1-MOB-04`)** (`ChatRepository` streaming SSE `/ask-stream/`, décodage erreurs flux `429`/`502`, bulles élève/IA, bandeau `EF-23` / détresse, puces de suggestion, feuille modale des citations RAG vérifiées).
+- 20 tests unitaires & widgets verts dont QA `360×640` à `1.3x`.

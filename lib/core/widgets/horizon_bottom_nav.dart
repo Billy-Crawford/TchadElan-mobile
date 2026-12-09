@@ -23,8 +23,8 @@ const horizonNavItems = <HorizonNavItem>[
   ),
   HorizonNavItem(
     label: 'Chat IA',
-    icon: Icons.chat_bubble_outline_rounded,
-    activeIcon: Icons.chat_bubble_rounded,
+    icon: Icons.auto_awesome_outlined,
+    activeIcon: Icons.auto_awesome_rounded,
   ),
   HorizonNavItem(
     label: 'Débouchés',
@@ -43,7 +43,7 @@ const horizonNavItems = <HorizonNavItem>[
   ),
 ];
 
-/// Barre de navigation mobile 5 onglets avec point indicateur ambre actif.
+/// Barre de navigation mobile 5 onglets (pillule tonale + point ambre actif).
 class HorizonBottomNav extends StatelessWidget {
   const HorizonBottomNav({
     super.key,
@@ -60,20 +60,20 @@ class HorizonBottomNav extends StatelessWidget {
       decoration: const BoxDecoration(
         color: HorizonColors.surface,
         border: Border(
-          top: BorderSide(color: HorizonColors.neutralBorder, width: 1),
+          top: BorderSide(color: HorizonColors.cardBorder, width: 1),
         ),
         boxShadow: [
           BoxShadow(
-            color: Color(0x0F1E293B),
-            blurRadius: 12,
-            offset: Offset(0, -2),
+            color: Color(0x120B1C30),
+            blurRadius: 16,
+            offset: Offset(0, -4),
           ),
         ],
       ),
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 64,
+          height: 68,
           child: Row(
             children: [
               for (var i = 0; i < horizonNavItems.length; i++)
@@ -105,7 +105,7 @@ class _NavTabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isActive ? HorizonColors.primary : HorizonColors.textMuted;
+    final color = isActive ? HorizonColors.primaryDeep : HorizonColors.textMuted;
     final disableAnim = MediaQuery.disableAnimationsOf(context);
 
     return Expanded(
@@ -119,12 +119,23 @@ class _NavTabButton extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                isActive ? item.activeIcon : item.icon,
-                color: color,
-                size: 22,
+              AnimatedContainer(
+                duration: disableAnim
+                    ? Duration.zero
+                    : const Duration(milliseconds: 180),
+                curve: Curves.easeOutCubic,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                decoration: BoxDecoration(
+                  color: isActive ? HorizonColors.surfaceLow : Colors.transparent,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Icon(
+                  isActive ? item.activeIcon : item.icon,
+                  color: color,
+                  size: 21,
+                ),
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 2),
               AnimatedContainer(
                 key: isActive ? const Key('active_nav_amber_dot') : null,
                 duration: disableAnim
@@ -132,9 +143,9 @@ class _NavTabButton extends StatelessWidget {
                     : const Duration(milliseconds: 180),
                 curve: Curves.easeOutCubic,
                 width: isActive ? 6 : 0,
-                height: 5,
+                height: 4,
                 decoration: BoxDecoration(
-                  color: isActive ? HorizonColors.amber : Colors.transparent,
+                  color: isActive ? HorizonColors.amberGlow : Colors.transparent,
                   borderRadius: BorderRadius.circular(999),
                 ),
               ),
@@ -145,7 +156,7 @@ class _NavTabButton extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: color,
-                  fontSize: 10,
+                  fontSize: 10.5,
                   fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),

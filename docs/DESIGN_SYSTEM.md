@@ -5,13 +5,13 @@ Référence autonome de l'application Flutter TchadElan.
 ## 1. Palette & Contraste WCAG AA
 | Rôle | Token (`HorizonColors`) | Valeur |
 |---|---|---|
-| Fond principal | `canvas` | `#F8FAFC` |
-| Surface carte | `surface` | `#FFFFFF` + bord `#F1F5F9` |
-| Primaire (Indigo) | `primary` / `primaryPressed` | `#1E3A8A` / `#172554` |
-| Action / Focus chaud (Ambre) | `amber` / `amberPressed` | `#F59E0B` / `#D97706` |
+| Fond principal | `canvas` / `surfaceLow` | `#F8F9FF` / `#EFF4FF` |
+| Surface carte | `surface` | `#FFFFFF` + bord `#E8EEF8` |
+| Primaire (Indigo) | `primaryDeep` / `primary` | `#00236F` / `#1E3A8A` |
+| Action / Focus chaud (Ambre) | `amber` / `amberGlow` | `#F59E0B` / `#FEA619` |
 | Focus champ / Lien | `focusBlue` | `#2563EB` |
-| Texte principal / secondaire / neutre | `textPrimary` / `textSecondary` / `textMuted` | `#1E293B` / `#64748B` / `#94A3B8` |
-| Statut Éligible / Validé / Attente / Erreur | `success` / `info` / `warning` / `error` | `#047857` / `#1D4ED8` / `#B45309` / `#B91C1C` |
+| Texte principal / secondaire / neutre | `textPrimary` / `textSecondary` / `textMuted` | `#0B1C30` / `#444651` / `#757682` |
+| Statut Éligible / Validé / Attente / Erreur | `success` / `info` / `warning` / `error` | `#047857` / `#1D4ED8` / `#B45309` / `#BA1A1A` |
 
 ## 2. Grille 8pt & Géométrie Concentrique
 - Espacements exclusifs : `4`, `8`, `12`, `16`, `20`, `24`, `32`.

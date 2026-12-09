@@ -1,10 +1,73 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tchadelan_mobile/app.dart';
 import 'package:tchadelan_mobile/core/cache/offline_cache_store.dart';
+import 'package:tchadelan_mobile/core/config/app_config.dart';
 import 'package:tchadelan_mobile/core/network/api_client.dart';
 import 'package:tchadelan_mobile/core/network/token_storage.dart';
+
+class _ShellMockAdapter implements HttpClientAdapter {
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    Object body;
+    var status = 200;
+    if (options.path == '/api/v1/auth/me/') {
+      body = {
+        'id': 'u-1',
+        'email': 'moussa@example.td',
+        'first_name': 'Moussa',
+        'last_name': 'Ali',
+        'role': 'student',
+        'is_email_verified': true,
+      };
+    } else if (options.path == '/api/v1/me/profile/') {
+      body = {
+        'grade_level': 'terminale',
+        'series': 'D',
+        'mobility_preference': 'tchad_only',
+        'completion_percentage': 50,
+      };
+    } else if (options.path == '/api/v1/orientation/sessions/') {
+      body = {'results': <dynamic>[]};
+    } else if (options.path == '/api/v1/chat/conversations/' && options.method == 'GET') {
+      body = [
+        {
+          'id': 'conv-1',
+          'title': '',
+          'created_at': '2026-12-09T12:00:00Z',
+          'updated_at': '2026-12-09T12:00:00Z',
+        }
+      ];
+    } else if (options.path == '/api/v1/chat/conversations/conv-1/messages/') {
+      body = <dynamic>[];
+    } else if (options.path == '/api/v1/auth/logout/') {
+      body = {'detail': 'ok'};
+    } else {
+      body = {'detail': 'not_found'};
+      status = 404;
+    }
+
+    return ResponseBody.fromString(
+      jsonEncode(body),
+      status,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
 
 void main() {
   testWidgets('unauthenticated user is redirected to AuthLandingScreen', (tester) async {
@@ -32,12 +95,17 @@ void main() {
     final tokenStorage = InMemoryTokenStorage();
     await tokenStorage.saveTokens(access: 'jwt-access', refresh: 'jwt-refresh');
     final cacheStore = InMemoryOfflineCacheStore();
+    const config = AppConfig(apiBaseUrl: 'https://api.test.td');
+    final dio = createApiDio(config: config, tokenStorage: tokenStorage);
+    dio.httpClientAdapter = _ShellMockAdapter();
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          appConfigProvider.overrideWithValue(config),
           tokenStorageProvider.overrideWithValue(tokenStorage),
           offlineCacheProvider.overrideWithValue(cacheStore),
+          apiDioProvider.overrideWithValue(dio),
         ],
         child: const TchadElanApp(),
       ),

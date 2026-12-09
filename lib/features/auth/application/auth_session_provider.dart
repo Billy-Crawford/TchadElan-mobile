@@ -19,7 +19,7 @@ class AuthSessionState {
   final AuthUser? user;
 }
 
-/// Gère l'état de session JWT (lecture Keystore, connexion, expiration, déconnexion).
+/// Gère l'état de session JWT (lecture Keystore, connexion avec ou sans persistance, déconnexion).
 class AuthSessionNotifier extends Notifier<AuthSessionState> {
   @override
   AuthSessionState build() {
@@ -42,20 +42,36 @@ class AuthSessionNotifier extends Notifier<AuthSessionState> {
     final refresh = await _storage.readRefreshToken();
     final hasTokens =
         (access != null && access.isNotEmpty) || (refresh != null && refresh.isNotEmpty);
-    state = AuthSessionState(
-      status: hasTokens ? AuthStatus.authenticated : AuthStatus.unauthenticated,
-    );
+    if (!hasTokens) {
+      state = const AuthSessionState(status: AuthStatus.unauthenticated);
+      return;
+    }
+
+    state = const AuthSessionState(status: AuthStatus.authenticated);
+    try {
+      final me = await ref.read(authRepositoryProvider).fetchMe();
+      if (state.status == AuthStatus.authenticated) {
+        state = AuthSessionState(status: AuthStatus.authenticated, user: me);
+      }
+    } catch (_) {
+      // Hors-ligne ou token rafraîchi à la demande : on conserve la session.
+    }
   }
 
   Future<AuthUser> login({
     required String identifier,
     required String password,
+    bool rememberMe = false,
   }) async {
     final result = await ref.read(authRepositoryProvider).login(
           identifier: identifier,
           password: password,
         );
-    await _storage.saveTokens(access: result.access, refresh: result.refresh);
+    await _storage.saveTokens(
+      access: result.access,
+      refresh: result.refresh,
+      persist: rememberMe,
+    );
     state = AuthSessionState(
       status: AuthStatus.authenticated,
       user: result.user,
@@ -67,8 +83,13 @@ class AuthSessionNotifier extends Notifier<AuthSessionState> {
     required String access,
     required String refresh,
     AuthUser? user,
+    bool persist = true,
   }) async {
-    await _storage.saveTokens(access: access, refresh: refresh);
+    await _storage.saveTokens(
+      access: access,
+      refresh: refresh,
+      persist: persist,
+    );
     state = AuthSessionState(
       status: AuthStatus.authenticated,
       user: user,

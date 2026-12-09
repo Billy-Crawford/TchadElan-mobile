@@ -20,5 +20,5 @@
 4. **Git** : proposer les commandes `git commit`/`git push`, ne jamais les exécuter automatiquement.
 
 ## 4. État actuel & Prochaine étape
-- **`V1-MOB-01` & `V1-MOB-02` terminés (2 / 7)** : Auth (`EF-04`) + Onboarding profil (`EF-10`) + Test RIASEC 18 questions & résultats neutres (`EF-11`).
-- **Prochaine étape** : **`V1-MOB-03`** — Dashboard Élève (progression profil depuis API, accès rapide Chat IA, dernières recommandations neutres) après test physique sur Samsung Note 9.
+- **`V1-MOB-01` → `V1-MOB-04` terminés (4 / 7)** : Socle + Design 2.0, Auth (avec switch *Rester connecté*), Onboarding & RIASEC 18q, Dashboard Élève réel, Chat IA SSE en temps réel.
+- **Prochaine étape** : **`V1-MOB-05` + `V1-MOB-06` + `V1-MOB-07`** (onglets *Débouchés* + cache `EF-18`, *Dossiers* & consentement parental `EF-16`, et *Profil* évolutif complet).
