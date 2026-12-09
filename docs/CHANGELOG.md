@@ -30,3 +30,6 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Cha
 - Implémentation complète du **Dashboard Élève (`V1-MOB-03`)** (`dashboardDataProvider`, accueil personnalisé, barre de progression bicolore, carte gradient Conseiller IA, carrousel de filières recommandées + fiche modale).
 - Implémentation complète du **Chat Conseiller IA (`V1-MOB-04`)** (`ChatRepository` streaming SSE `/ask-stream/`, décodage erreurs flux `429`/`502`, bulles élève/IA, bandeau `EF-23` / détresse, puces de suggestion, feuille modale des citations RAG vérifiées).
 - 20 tests unitaires & widgets verts dont QA `360×640` à `1.3x`.
+
+### Fixed — 2026-12-09 (`MOB-ERR-002` — Négociation `Accept` SSE sur `/ask-stream/`)
+- Mise à jour de l'en-tête `Accept` vers `text/event-stream, application/json` dans `ChatRepository.askStream()` en complément du correctif backend `ERR-003` (`EventStreamRenderer`).

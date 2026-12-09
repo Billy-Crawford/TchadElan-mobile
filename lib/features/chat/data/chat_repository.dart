@@ -103,7 +103,7 @@ class ChatRepository {
         data: {'question': question.trim()},
         options: Options(
           responseType: ResponseType.stream,
-          headers: const {'Accept': 'text/event-stream'},
+          headers: const {'Accept': 'text/event-stream, application/json'},
         ),
       );
     } on DioException catch (e) {
