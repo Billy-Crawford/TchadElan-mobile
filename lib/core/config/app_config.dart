@@ -2,8 +2,8 @@
 class AppConfig {
   const AppConfig({
     required this.apiBaseUrl,
-    this.connectTimeout = const Duration(seconds: 15),
-    this.receiveTimeout = const Duration(seconds: 30),
+    this.connectTimeout = const Duration(seconds: 60),
+    this.receiveTimeout = const Duration(seconds: 65),
   });
 
   factory AppConfig.fromEnvironment() {

@@ -53,3 +53,6 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Cha
 ### Changed — 2026-12-10 (Épuration Apple Cupertino pure — Zéro tic visuel IA)
 - Suppression totale des tics de génération IA : **0 dégradé** (`LinearGradient`/`RadialGradient`), **0 ombre portée** sur cartes, **0 icône étincelle** (`auto_awesome`), **0 carré pastel**, **0 emoji** (`👋`) et **0 bouton jaune criard**.
 - Adoption de la toile iOS `#F2F2F7`, cartes plates `#FFFFFF`, `CupertinoIcons` monochromes, `HorizonSegmentedControl` façon `CupertinoSegmentedControl`, barres de progression `3px`, listes groupées façon *Réglages iOS* / *Apple Santé* et bulles iMessage nettes.
+
+### Changed — 2026-12-10 (Compatibilité réveil Render Free)
+- Relèvement des timeouts réseau par défaut dans [`AppConfig`](../lib/core/config/app_config.dart) (`connectTimeout: 60s`, `receiveTimeout: 65s`) pour supporter le cold-start de Render Free sans faux timeout sur smartphone.
