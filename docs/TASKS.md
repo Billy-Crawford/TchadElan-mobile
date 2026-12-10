@@ -12,8 +12,8 @@
 - [x] `V1-MOB-03` Dashboard Élève (progression profil, accès Chat IA, filières recommandées neutres)
 - [x] `V1-MOB-04` Chat Conseiller IA (streaming SSE `/ask-stream/`, suggestions, citations cliquables + date vérif, refus `EF-23` & quota)
 - [x] `V1-MOB-05` Annuaire & Fiches Filières/Métiers/Établissements (`EF-12`, `EF-13`) + cache hors-ligne réel (`EF-18`)
-- [x] `V1-MOB-06` Demandes de contact avec consentement explicite (`EF-16`), suivi des demandes et guides dossier (`EF-17`)
-- [x] `V1-MOB-07` Profil élève évolutif & historique d'orientation (`EF-15`) + tests complets `360×640` / réseau lent sur Samsung Note 9
+- [x] `V1-MOB-06` Demandes de contact avec consentement explicite (`EF-16`), saisie date de naissance inline, suivi des demandes et guides dossier (`EF-17`)
+- [x] `V1-MOB-07` Profil élève évolutif (date de naissance, lycée, budget) & historique d'orientation (`EF-15`) + logos/icône TchadElan + tests complets `360×640` / Samsung Note 9
 
 ## V2 & V3 — Roadmap Mobile ultérieure (0 / 2)
 - [ ] `V2-MOB-01` Espace Famille / Parent (suivi dossiers, consentement in-app, synthèse financière)

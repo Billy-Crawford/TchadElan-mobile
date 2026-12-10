@@ -39,3 +39,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Cha
 - **`V1-MOB-06` (Dossiers, Mineurs `EF-16` & Guides `EF-17`)** : `DossiersRepository` + `DossiersScreen` (suivi des demandes, confirmation d'inscription, feuille de création avec consentement élève + accord parental e-mail obligatoire pour mineur, lecteur de guides hors-ligne).
 - **`V1-MOB-07` (Profil évolutif & `EF-15`)** : `ProfileRepository` + `ProfileScreen` (carte identité, édition complète en bottom sheet, historique RIASEC cliquable, snapshots annuels `EF-15`, déconnexion sécurisée).
 - Validation complète : `flutter analyze` (`No issues found!`) et `flutter test` (`27 passed`) incluant QA `360×640` à `textScaler 1.3x`.
+
+### Added & Changed — 2026-12-10 (Identité visuelle TchadElan & Date de naissance `EF-16`)
+- **Logos & Icône lanceur** : optimisation des visuels `mobile/logo/` vers `assets/images/icon_tchadelan.png` (42 Ko) et `logo_tchadelan.png` (67 Ko), remplacement des icônes de lancement Android (`mipmap-*`) et iOS (`AppIcon.appiconset`), et intégration dans `_SplashScreen`, `AuthLandingScreen`, `HomeScreen` AppBar et `ChatScreen`.
+- **UX Date de naissance / Âge (`HorizonBirthDateField`)** : sélecteur Apple-style avec calcul temps réel mineur/majeur intégré dans `ProfileScreen` (affichage + édition), `OnboardingProfileScreen` et directement inline dans la feuille de création de contact (`DossiersScreen` : `PATCH /api/v1/me/profile/` automatique avant `POST /api/v1/contacts/` pour lever le blocage `birth_date_required`).
+- Validation complète après modifications (`flutter analyze`, `flutter test` et `flutter build apk --debug`).

@@ -21,7 +21,32 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('TchadElan — Accueil'),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                color: HorizonColors.surface,
+                borderRadius: BorderRadius.circular(9),
+                border: Border.all(color: HorizonColors.cardBorder),
+              ),
+              child: Image.asset(
+                'assets/images/icon_tchadelan.png',
+                width: 24,
+                height: 24,
+                fit: BoxFit.contain,
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Flexible(
+              child: Text(
+                'TchadElan',
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: 'Actualiser',

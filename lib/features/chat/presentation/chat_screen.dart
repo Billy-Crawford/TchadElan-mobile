@@ -9,9 +9,10 @@ import '../data/chat_repository.dart';
 import '../domain/chat_models.dart';
 
 const _quickPrompts = <String>[
-  'Débouchés Génie Civil au Tchad ?',
-  'Filières pour la Série D ?',
-  'Coût des études en Informatique ?',
+  'Filières après un Bac D au Tchad ?',
+  'Comment obtenir une bourse ?',
+  'Débouchés en Informatique ?',
+  'Dossier Campus France ?',
 ];
 
 class ChatScreen extends ConsumerStatefulWidget {
@@ -567,16 +568,17 @@ class _AiWelcomeCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 36,
-            height: 36,
+            padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: HorizonColors.primaryDeep,
+              color: HorizonColors.surface,
               borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: HorizonColors.cardBorder),
             ),
-            child: const Icon(
-              Icons.auto_awesome_rounded,
-              color: HorizonColors.amberSoft,
-              size: 19,
+            child: Image.asset(
+              'assets/images/icon_tchadelan.png',
+              width: 30,
+              height: 30,
+              fit: BoxFit.contain,
             ),
           ),
           const SizedBox(width: 12),
@@ -781,17 +783,18 @@ class _MessageBubble extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          width: 30,
-          height: 30,
+          padding: const EdgeInsets.all(3),
           margin: const EdgeInsets.only(top: 2),
           decoration: BoxDecoration(
-            color: HorizonColors.primaryDeep,
+            color: HorizonColors.surface,
             borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: HorizonColors.cardBorder),
           ),
-          child: const Icon(
-            Icons.auto_awesome_rounded,
-            color: HorizonColors.amberSoft,
-            size: 16,
+          child: Image.asset(
+            'assets/images/icon_tchadelan.png',
+            width: 24,
+            height: 24,
+            fit: BoxFit.contain,
           ),
         ),
         const SizedBox(width: 8),

@@ -65,6 +65,7 @@ void main() {
       }
       if (options.path == '/api/v1/me/profile/' && options.method == 'GET') {
         return _json({
+          'birth_date': '2009-04-12',
           'school_name': 'Lycée Félix Éboué',
           'city': city,
           'grade_level': 'terminale',
@@ -138,6 +139,7 @@ void main() {
 
     expect(find.text('Moussa Ali'), findsOneWidget);
     expect(find.text('Lycée Félix Éboué'), findsOneWidget);
+    expect(find.textContaining('12/04/2009'), findsOneWidget);
 
     await tester.dragUntilVisible(
       find.textContaining('Snapshots annuels (EF-15) : 1'),
@@ -157,6 +159,7 @@ void main() {
     await tester.tap(find.byKey(const Key('profile_edit_button')));
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const Key('profile_edit_birth_date_field')), findsOneWidget);
     await tester.enterText(find.byKey(const Key('profile_edit_city_field')), 'Moundou');
     await tester.ensureVisible(find.byKey(const Key('profile_edit_save_button')));
     await tester.tap(find.byKey(const Key('profile_edit_save_button')));

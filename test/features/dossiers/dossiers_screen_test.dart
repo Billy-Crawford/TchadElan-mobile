@@ -72,7 +72,11 @@ void main() {
         }, 200);
       }
       if (options.path == '/api/v1/me/profile/') {
-        return _json({'is_minor': true, 'completion_percentage': 60}, 200);
+        return _json({
+          'birth_date': '2010-05-15',
+          'is_minor': true,
+          'completion_percentage': 60,
+        }, 200);
       }
       if (options.path == '/api/v1/contacts/' && options.method == 'POST') {
         final created = {
@@ -155,6 +159,102 @@ void main() {
     await tester.tap(find.text('Constituer son dossier post-Bac'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Prépare ton relevé du Bac'), findsOneWidget);
+  });
+
+  testWidgets('DossiersScreen prompts for missing birth_date inline, saves PATCH, then creates contact',
+      (tester) async {
+    final storage = InMemoryTokenStorage();
+    await storage.saveTokens(access: 'jwt-ok', refresh: 'refresh-ok');
+    final cache = InMemoryOfflineCacheStore();
+    const config = AppConfig(apiBaseUrl: 'https://api.test.td');
+    final dio = createApiDio(config: config, tokenStorage: storage);
+
+    String? patchedBirthDate;
+    var postCalled = false;
+    dio.httpClientAdapter = _DossiersAdapter((options) {
+      if (options.path == '/api/v1/contacts/' && options.method == 'GET') {
+        return _json({'results': <dynamic>[]}, 200);
+      }
+      if (options.path == '/api/v1/public/schools/') {
+        return _json({
+          'results': [
+            {
+              'id': 'sch-1',
+              'slug': 'enastic-ndjamena',
+              'name': 'ENASTIC',
+              'country': 'Tchad',
+              'city': "N'Djamena",
+              'zone': 'tchad',
+            }
+          ]
+        }, 200);
+      }
+      if (options.path == '/api/v1/me/profile/' && options.method == 'GET') {
+        return _json({'birth_date': null, 'is_minor': null, 'completion_percentage': 40}, 200);
+      }
+      if (options.path == '/api/v1/me/profile/' && options.method == 'PATCH') {
+        final data = options.data as Map<String, dynamic>;
+        patchedBirthDate = data['birth_date']?.toString();
+        return _json({
+          'birth_date': patchedBirthDate,
+          'is_minor': true,
+          'completion_percentage': 55,
+        }, 200);
+      }
+      if (options.path == '/api/v1/contacts/' && options.method == 'POST') {
+        postCalled = true;
+        return _json({
+          'id': 'c-2',
+          'school': 'sch-1',
+          'school_name': 'ENASTIC',
+          'status': 'awaiting_parental_consent',
+          'is_double_confirmed_enrolled': false,
+        }, 201);
+      }
+      return _json({'results': <dynamic>[]}, 200);
+    });
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appConfigProvider.overrideWithValue(config),
+          tokenStorageProvider.overrideWithValue(storage),
+          offlineCacheProvider.overrideWithValue(cache),
+          apiDioProvider.overrideWithValue(dio),
+        ],
+        child: MaterialApp(theme: buildHorizonTheme(), home: const DossiersScreen()),
+      ),
+    );
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('dossiers_new_request_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('contact_birth_date_field')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('contact_birth_date_field')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Valider'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('contact_parent_name_field')),
+      'Hassan Moussa',
+    );
+    await tester.enterText(
+      find.byKey(const Key('contact_parent_email_field')),
+      'hassan@example.td',
+    );
+    await tester.ensureVisible(find.byKey(const Key('contact_student_consent_checkbox')));
+    await tester.tap(find.byKey(const Key('contact_student_consent_checkbox')));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const Key('contact_submit_button')));
+    await tester.tap(find.byKey(const Key('contact_submit_button')));
+    await tester.pumpAndSettle();
+
+    expect(patchedBirthDate, isNotNull);
+    expect(postCalled, isTrue);
   });
 
   testWidgets('DossiersScreen has zero overflow at 360x640 (1.3x textScaler)',

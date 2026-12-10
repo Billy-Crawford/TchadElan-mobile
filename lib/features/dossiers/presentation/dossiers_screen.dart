@@ -4,13 +4,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/horizon_colors.dart';
+import '../../../core/widgets/horizon_birth_date_field.dart';
 import '../../../core/widgets/horizon_card.dart';
 import '../../../core/widgets/horizon_pressable.dart';
 import '../../../core/widgets/horizon_status_badge.dart';
 import '../../explore/data/explore_repository.dart';
 import '../../explore/domain/explore_models.dart';
+import '../../home/data/dashboard_provider.dart';
 import '../../orientation/data/orientation_repository.dart';
 import '../../orientation/domain/orientation_models.dart';
+import '../../profile/data/profile_repository.dart';
 import '../data/dossiers_repository.dart';
 import '../domain/dossiers_models.dart';
 
@@ -133,7 +136,7 @@ class _DossiersScreenState extends ConsumerState<DossiersScreen> {
       ),
       builder: (ctx) => _CreateContactSheet(
         schools: schools,
-        requiresParentConsent: profile?.isMinor != false,
+        profile: profile,
       ),
     );
     if (created == true) {
@@ -494,11 +497,11 @@ class _DossiersScreenState extends ConsumerState<DossiersScreen> {
 class _CreateContactSheet extends ConsumerStatefulWidget {
   const _CreateContactSheet({
     required this.schools,
-    required this.requiresParentConsent,
+    required this.profile,
   });
 
   final List<SchoolSummary> schools;
-  final bool requiresParentConsent;
+  final StudentProfileData? profile;
 
   @override
   ConsumerState<_CreateContactSheet> createState() => _CreateContactSheetState();
@@ -511,6 +514,7 @@ class _CreateContactSheetState extends ConsumerState<_CreateContactSheet> {
   final _parentPhoneCtrl = TextEditingController();
 
   late String _selectedSchoolId;
+  String? _birthDate;
   bool _studentConsent = false;
   bool _submitting = false;
   String? _error;
@@ -519,6 +523,29 @@ class _CreateContactSheetState extends ConsumerState<_CreateContactSheet> {
   void initState() {
     super.initState();
     _selectedSchoolId = widget.schools.first.id;
+    final p = widget.profile;
+    if (p != null) {
+      if (p.birthDate != null && p.birthDate!.trim().isNotEmpty) {
+        _birthDate = p.birthDate!.trim();
+      }
+      if (p.parentName.isNotEmpty) _parentNameCtrl.text = p.parentName;
+      if (p.parentEmail.isNotEmpty) _parentEmailCtrl.text = p.parentEmail;
+      if (p.parentPhoneE164.isNotEmpty) {
+        _parentPhoneCtrl.text = p.parentPhoneE164.replaceFirst('+235', '').trim();
+      }
+    }
+  }
+
+  bool get _needsBirthDateInput {
+    final existing = widget.profile?.birthDate;
+    return existing == null || existing.trim().isEmpty;
+  }
+
+  bool get _requiresParentConsent {
+    if (_birthDate != null && _birthDate!.trim().isNotEmpty) {
+      return computeIsMinorFromIso(_birthDate) ?? true;
+    }
+    return widget.profile?.isMinor ?? true;
   }
 
   @override
@@ -531,12 +558,19 @@ class _CreateContactSheetState extends ConsumerState<_CreateContactSheet> {
   }
 
   Future<void> _submit() async {
+    if (_birthDate == null || _birthDate!.trim().isEmpty) {
+      HapticFeedback.heavyImpact();
+      setState(
+        () => _error = 'Indique ta date de naissance avant d’envoyer ta demande.',
+      );
+      return;
+    }
     if (!_studentConsent) {
       HapticFeedback.heavyImpact();
       setState(() => _error = 'Ton consentement explicite est obligatoire.');
       return;
     }
-    if (widget.requiresParentConsent &&
+    if (_requiresParentConsent &&
         (_parentNameCtrl.text.trim().isEmpty ||
             !_parentEmailCtrl.text.contains('@'))) {
       HapticFeedback.heavyImpact();
@@ -554,6 +588,11 @@ class _CreateContactSheetState extends ConsumerState<_CreateContactSheet> {
     });
 
     try {
+      if (_birthDate != widget.profile?.birthDate) {
+        await ref.read(profileRepositoryProvider).updateProfile(birthDate: _birthDate);
+        ref.invalidate(fullProfileProvider);
+        ref.invalidate(dashboardDataProvider);
+      }
       await ref.read(dossiersRepositoryProvider).createContactRequest(
             schoolId: _selectedSchoolId,
             motivationMessage: _motivationCtrl.text,
@@ -643,7 +682,49 @@ class _CreateContactSheetState extends ConsumerState<_CreateContactSheet> {
                   hintText: 'Ex. Je prépare le Bac D et vise cette filière.',
                 ),
               ),
-              if (widget.requiresParentConsent) ...[
+              if (_needsBirthDateInput) ...[
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: HorizonColors.surfaceLow,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: HorizonColors.cardBorder),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Text(
+                        'Âge requis avant mise en relation',
+                        style: TextStyle(
+                          color: HorizonColors.primaryDeep,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Renseigne ta date de naissance pour vérifier automatiquement si '
+                        'l’accord parental (EF-16) est nécessaire.',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: HorizonColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      HorizonBirthDateField(
+                        key: const Key('contact_birth_date_field'),
+                        birthDateIso: _birthDate,
+                        onChanged: (iso) => setState(() {
+                          _birthDate = iso;
+                          _error = null;
+                        }),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (_requiresParentConsent) ...[
                 const SizedBox(height: 14),
                 Container(
                   padding: const EdgeInsets.all(12),

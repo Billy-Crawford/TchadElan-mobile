@@ -120,7 +120,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('TchadElan — Accueil'), findsOneWidget);
+    expect(find.text('TchadElan'), findsOneWidget);
     for (final label in ['Accueil', 'Chat IA', 'Débouchés', 'Dossiers', 'Profil']) {
       expect(find.text(label), findsOneWidget);
     }

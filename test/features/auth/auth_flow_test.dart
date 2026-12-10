@@ -210,7 +210,7 @@ void main() {
     await tester.tap(find.byKey(const Key('login_submit_button')));
     await tester.pumpAndSettle();
 
-    expect(find.text('TchadElan — Accueil'), findsOneWidget);
+    expect(find.text('TchadElan'), findsOneWidget);
     expect(await tokenStorage.readAccessToken(), 'jwt-access-ok');
     expect(tokenStorage.lastPersistedArg, isFalse);
   });

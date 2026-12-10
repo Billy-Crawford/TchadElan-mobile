@@ -30,6 +30,7 @@ class OrientationRepository {
     required String series,
     required String mobilityPreference,
     required List<String> strongSubjects,
+    String? birthDate,
     String? city,
     int? budgetMaxFcfa,
   }) async {
@@ -41,6 +42,8 @@ class OrientationRepository {
           'series': series,
           'mobility_preference': mobilityPreference,
           'strong_subjects': strongSubjects,
+          if (birthDate != null && birthDate.trim().isNotEmpty)
+            'birth_date': birthDate.trim(),
           if (city != null && city.trim().isNotEmpty) 'city': city.trim(),
           'budget_max_fcfa': ?budgetMaxFcfa,
         },

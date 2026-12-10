@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/horizon_colors.dart';
+import '../../../core/widgets/horizon_birth_date_field.dart';
 import '../../../core/widgets/horizon_card.dart';
 import '../../../core/widgets/horizon_pressable.dart';
 import '../../../core/widgets/horizon_status_badge.dart';
@@ -133,6 +134,16 @@ class _ProfileContent extends StatelessWidget {
         .map((p) => p[0].toUpperCase())
         .join();
     final pct = profile.completionPercentage.clamp(0, 100);
+    final parsedBirth = parseIsoDate(profile.birthDate);
+    final birthAge = computeAgeFromIso(profile.birthDate);
+    final birthDateDisplay = parsedBirth != null && birthAge != null
+        ? '${formatDisplayDate(parsedBirth)} ($birthAge ans)'
+        : 'Non renseignée (requise pour les dossiers)';
+    final minorBadgeText = (profile.birthDate == null || profile.birthDate!.trim().isEmpty)
+        ? 'Âge à renseigner'
+        : profile.isMinor == false
+            ? 'Compte majeur'
+            : 'Mineur • Protection EF-16';
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
@@ -228,9 +239,7 @@ class _ProfileContent extends StatelessWidget {
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
-                      profile.isMinor == false
-                          ? 'Compte majeur'
-                          : 'Protection mineur active (EF-16)',
+                      minorBadgeText,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 11.5,
@@ -282,6 +291,10 @@ class _ProfileContent extends StatelessWidget {
                 ],
               ),
               const Divider(height: 16),
+              _InfoLine(
+                label: 'Date de naissance',
+                value: birthDateDisplay,
+              ),
               _InfoLine(
                 label: 'Établissement',
                 value: profile.schoolName.isEmpty ? 'Non renseigné' : profile.schoolName,
@@ -481,12 +494,14 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
   late final TextEditingController _parentNameCtrl;
   late final TextEditingController _parentEmailCtrl;
 
+  String? _birthDate;
   bool _saving = false;
   String? _error;
 
   @override
   void initState() {
     super.initState();
+    _birthDate = widget.profile.birthDate;
     _schoolCtrl = TextEditingController(text: widget.profile.schoolName);
     _cityCtrl = TextEditingController(text: widget.profile.city);
     _budgetCtrl = TextEditingController(
@@ -522,6 +537,7 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
 
     try {
       await ref.read(profileRepositoryProvider).updateProfile(
+            birthDate: _birthDate,
             schoolName: _schoolCtrl.text,
             city: _cityCtrl.text,
             budgetMaxFcfa: budgetVal,
@@ -585,6 +601,12 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
                 ),
                 const SizedBox(height: 10),
               ],
+              HorizonBirthDateField(
+                key: const Key('profile_edit_birth_date_field'),
+                birthDateIso: _birthDate,
+                onChanged: (iso) => setState(() => _birthDate = iso),
+              ),
+              const SizedBox(height: 10),
               TextField(
                 key: const Key('profile_edit_school_field'),
                 controller: _schoolCtrl,

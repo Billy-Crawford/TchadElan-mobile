@@ -88,16 +88,18 @@ class AuthLandingScreen extends StatelessWidget {
                                     ),
                                   ),
                                   Container(
-                                    width: 40,
-                                    height: 40,
-                                    decoration: BoxDecoration(
-                                      color: Colors.white.withValues(alpha: 0.14),
-                                      borderRadius: BorderRadius.circular(12),
+                                    padding: const EdgeInsets.all(4),
+                                    decoration: ShapeDecoration(
+                                      color: Colors.white,
+                                      shape: ContinuousRectangleBorder(
+                                        borderRadius: BorderRadius.circular(24),
+                                      ),
                                     ),
-                                    child: const Icon(
-                                      Icons.school_rounded,
-                                      color: HorizonColors.amberSoft,
-                                      size: 22,
+                                    child: Image.asset(
+                                      'assets/images/icon_tchadelan.png',
+                                      width: 42,
+                                      height: 42,
+                                      fit: BoxFit.contain,
                                     ),
                                   ),
                                 ],

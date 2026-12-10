@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/horizon_colors.dart';
+import '../../../core/widgets/horizon_birth_date_field.dart';
 import '../../../core/widgets/horizon_card.dart';
 import '../../../core/widgets/horizon_pressable.dart';
 import '../../../core/widgets/horizon_status_badge.dart';
@@ -58,6 +59,7 @@ class _OnboardingProfileScreenState extends ConsumerState<OnboardingProfileScree
   String _gradeLevel = 'terminale';
   String _series = 'D';
   String _mobility = 'tchad_only';
+  String? _birthDate;
   final Set<String> _strongSubjects = <String>{'Mathématiques'};
 
   bool _loading = true;
@@ -91,6 +93,9 @@ class _OnboardingProfileScreenState extends ConsumerState<OnboardingProfileScree
         if (profile.series.isNotEmpty) _series = profile.series;
         if (profile.mobilityPreference.isNotEmpty) {
           _mobility = profile.mobilityPreference;
+        }
+        if (profile.birthDate != null && profile.birthDate!.trim().isNotEmpty) {
+          _birthDate = profile.birthDate!.trim();
         }
         if (profile.city.isNotEmpty) _cityCtrl.text = profile.city;
         if (profile.budgetMaxFcfa != null) {
@@ -135,6 +140,7 @@ class _OnboardingProfileScreenState extends ConsumerState<OnboardingProfileScree
             series: _series,
             mobilityPreference: _mobility,
             strongSubjects: _strongSubjects.toList(growable: false),
+            birthDate: _birthDate,
             city: _cityCtrl.text,
             budgetMaxFcfa: budgetVal,
           );
@@ -327,6 +333,13 @@ class _OnboardingProfileScreenState extends ConsumerState<OnboardingProfileScree
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            HorizonBirthDateField(
+                              key: const Key('onboarding_birth_date_field'),
+                              birthDateIso: _birthDate,
+                              label: 'Date de naissance (optionnel, requise pour les dossiers)',
+                              onChanged: (iso) => setState(() => _birthDate = iso),
+                            ),
+                            const SizedBox(height: 12),
                             TextField(
                               controller: _cityCtrl,
                               textCapitalization: TextCapitalization.words,

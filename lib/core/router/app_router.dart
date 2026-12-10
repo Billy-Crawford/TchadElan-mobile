@@ -158,15 +158,43 @@ class _SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       backgroundColor: HorizonColors.canvas,
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.school_rounded, size: 48, color: HorizonColors.primary),
-            SizedBox(height: 16),
-            CircularProgressIndicator(color: HorizonColors.primary),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: ShapeDecoration(
+                color: HorizonColors.surface,
+                shape: ContinuousRectangleBorder(
+                  borderRadius: BorderRadius.circular(36),
+                  side: const BorderSide(color: HorizonColors.cardBorder),
+                ),
+                shadows: const [
+                  BoxShadow(
+                    color: Color(0x1400236F),
+                    blurRadius: 20,
+                    offset: Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Image.asset(
+                'assets/images/icon_tchadelan.png',
+                width: 76,
+                height: 76,
+                fit: BoxFit.contain,
+              ),
+            ),
+            const SizedBox(height: 14),
+            Image.asset(
+              'assets/images/logo_tchadelan.png',
+              height: 34,
+              fit: BoxFit.contain,
+            ),
+            const SizedBox(height: 20),
+            const CircularProgressIndicator(color: HorizonColors.primary),
           ],
         ),
       ),
