@@ -114,8 +114,8 @@ void main() {
     await tester.pump();
     await tester.pumpAndSettle();
 
-    expect(find.text('Salut Mahamat 👋'), findsOneWidget);
-    expect(find.text('Complété à 75 %'), findsOneWidget);
+    expect(find.text('Bonjour Mahamat'), findsOneWidget);
+    expect(find.text('75 %'), findsOneWidget);
 
     await tester.dragUntilVisible(
       find.text('92 % Match'),
@@ -127,8 +127,8 @@ void main() {
     expect(find.text('92 % Match'), findsOneWidget);
     expect(find.text('Génie Civil & BTP'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Voir les raisons'));
-    await tester.tap(find.text('Voir les raisons'));
+    await tester.ensureVisible(find.text('Voir la fiche'));
+    await tester.tap(find.text('Voir la fiche'));
     await tester.pumpAndSettle();
     expect(find.text('Pourquoi cette piste ressort pour toi'), findsOneWidget);
   });
@@ -192,7 +192,7 @@ void main() {
     await tester.tap(find.text('Réessayer'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Salut Amina 👋'), findsOneWidget);
+    expect(find.text('Bonjour Amina'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

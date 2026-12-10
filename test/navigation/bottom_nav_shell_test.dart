@@ -93,7 +93,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('TchadElan'), findsOneWidget);
+    expect(find.textContaining('TchadElan'), findsOneWidget);
     expect(find.textContaining('100 % gratuit'), findsOneWidget);
     expect(find.byKey(const Key('nav_tab_0')), findsNothing);
   });
@@ -120,7 +120,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('TchadElan'), findsOneWidget);
+    expect(find.textContaining('TchadElan'), findsOneWidget);
     for (final label in ['Accueil', 'Chat IA', 'Débouchés', 'Dossiers', 'Profil']) {
       expect(find.text(label), findsOneWidget);
     }

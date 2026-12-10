@@ -89,6 +89,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: ShapeDecoration(
+                      color: HorizonColors.surface,
+                      shape: ContinuousRectangleBorder(
+                        borderRadius: BorderRadius.circular(28),
+                        side: const BorderSide(color: HorizonColors.cardBorder),
+                      ),
+                    ),
+                    child: Image.asset(
+                      'assets/images/icon_tchadelan.png',
+                      width: 44,
+                      height: 44,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
                 Text('Content de te revoir', style: textTheme.headlineSmall),
                 const SizedBox(height: 6),
                 Text(
@@ -167,13 +186,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       Container(
                         decoration: BoxDecoration(
                           color: HorizonColors.surfaceLow,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(14),
                         ),
                         child: SwitchListTile.adaptive(
                           key: const Key('login_remember_me_switch'),
                           contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 2,
+                            horizontal: 14,
+                            vertical: 4,
                           ),
                           value: _rememberMe,
                           activeThumbColor: HorizonColors.primary,

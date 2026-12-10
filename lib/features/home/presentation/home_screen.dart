@@ -7,7 +7,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/theme/horizon_colors.dart';
 import '../../../core/widgets/horizon_card.dart';
 import '../../../core/widgets/horizon_pressable.dart';
-import '../../../core/widgets/horizon_status_badge.dart';
+import '../../../core/widgets/horizon_sheet_header.dart';
 import '../../orientation/domain/orientation_models.dart';
 import '../data/dashboard_provider.dart';
 import '../domain/dashboard_data.dart';
@@ -20,41 +20,7 @@ class HomeScreen extends ConsumerWidget {
     final asyncData = ref.watch(dashboardDataProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(
-                color: HorizonColors.surface,
-                borderRadius: BorderRadius.circular(9),
-                border: Border.all(color: HorizonColors.cardBorder),
-              ),
-              child: Image.asset(
-                'assets/images/icon_tchadelan.png',
-                width: 24,
-                height: 24,
-                fit: BoxFit.contain,
-              ),
-            ),
-            const SizedBox(width: 8),
-            const Flexible(
-              child: Text(
-                'TchadElan',
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Actualiser',
-            onPressed: () => ref.invalidate(dashboardDataProvider),
-            icon: const Icon(Icons.refresh_rounded),
-          ),
-        ],
-      ),
+      backgroundColor: HorizonColors.canvas,
       body: SafeArea(
         child: asyncData.when(
           loading: () => const _DashboardSkeleton(),
@@ -106,7 +72,7 @@ class _DashboardContent extends StatelessWidget {
       'tchad_only' => 'Tchad',
       'africa' => 'Tchad & Afrique',
       'europe' => 'Europe',
-      _ => 'Tchad, Afrique & Europe',
+      _ => 'Tchad • Afrique • Europe',
     };
   }
 
@@ -126,69 +92,60 @@ class _DashboardContent extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
+              HorizonSheetHeader(
+                title: program.title,
+                subtitle: program.level.isNotEmpty ? program.level : null,
+                trailing: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFCBD5E1),
+                    color: HorizonColors.amberSoft,
                     borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    '${program.matchScore} % Match',
+                    style: const TextStyle(
+                      color: HorizonColors.warningFg,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 12,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
               ),
               const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      program.title,
-                      style: Theme.of(ctx).textTheme.headlineSmall,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: HorizonColors.primaryFixed,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      '${program.matchScore} % Match',
-                      style: const TextStyle(
-                        color: HorizonColors.primaryDeep,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 12,
-                        fontFeatures: [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              if (program.level.isNotEmpty) ...[
-                const SizedBox(height: 6),
-                Text(
-                  program.level,
-                  style: const TextStyle(
-                    color: HorizonColors.textSecondary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 14),
               const Text(
                 'Pourquoi cette piste ressort pour toi',
                 style: TextStyle(
                   fontWeight: FontWeight.w700,
+                  fontSize: 14.5,
                   color: HorizonColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 8),
               for (final reason in program.reasons)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Text(
-                    '• $reason',
-                    style: const TextStyle(color: HorizonColors.textSecondary),
+                  padding: const EdgeInsets.only(bottom: 5),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        '• ',
+                        style: TextStyle(
+                          color: HorizonColors.amberPressed,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          reason,
+                          style: const TextStyle(
+                            color: HorizonColors.textSecondary,
+                            fontSize: 13.5,
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               const SizedBox(height: 18),
@@ -210,242 +167,159 @@ class _DashboardContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final firstName = (data.user?.firstName ?? '').trim();
-    final greeting = firstName.isEmpty ? 'Salut' : 'Salut $firstName';
+    final greeting = firstName.isEmpty ? 'Bonjour' : 'Bonjour $firstName';
     final profile = data.profile;
     final pct = profile.completionPercentage.clamp(0, 100);
-    final schoolSub = [
-      if (profile.schoolName.isNotEmpty) profile.schoolName,
-      if (profile.city.isNotEmpty) profile.city,
-    ].join(' • ');
     final seriesLabel =
         profile.series.isNotEmpty ? 'Série ${profile.series}' : 'Série à préciser';
     final programs = data.latestSession?.recommendedPrograms ?? const <RecommendedProgram>[];
+    final topCodes = data.latestSession?.topCodes ?? const <String>[];
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       children: [
-        // 1. Contextual Hero Greeting
+        // 1. Bespoke Apple Brand Bar
         Row(
           children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Container(
-                  width: 52,
-                  height: 52,
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: HorizonColors.surface,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: HorizonColors.cardBorder),
+              ),
+              child: Image.asset(
+                'assets/images/icon_tchadelan.png',
+                width: 24,
+                height: 24,
+                fit: BoxFit.contain,
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Expanded(
+              child: Text(
+                'TchadElan',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: HorizonColors.textPrimary,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.35,
+                ),
+              ),
+            ),
+            Semantics(
+              label: 'Ouvrir mon profil',
+              button: true,
+              child: HorizonPressable(
+                haptic: HorizonHapticKind.selection,
+                onTap: () => context.go('/profile'),
+                child: Container(
+                  width: 42,
+                  height: 42,
                   alignment: Alignment.center,
-                  decoration: ShapeDecoration(
-                    gradient: const LinearGradient(
-                      colors: [HorizonColors.primaryDeep, HorizonColors.primary],
-                    ),
-                    shape: ContinuousRectangleBorder(
-                      borderRadius: BorderRadius.circular(28),
-                    ),
+                  decoration: BoxDecoration(
+                    color: HorizonColors.primary,
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   child: Text(
                     _initials(data),
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w800,
-                      fontSize: 17,
+                      fontSize: 14,
                     ),
                   ),
                 ),
-                Positioned(
-                  bottom: -1,
-                  right: -1,
-                  child: Container(
-                    width: 14,
-                    height: 14,
-                    decoration: BoxDecoration(
-                      color: HorizonColors.emeraldBright,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: HorizonColors.canvas, width: 2),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '$greeting 👋',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.titleMedium?.copyWith(fontSize: 18),
-                  ),
-                  if (schoolSub.isNotEmpty)
-                    Text(
-                      schoolSub,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.bodyMedium?.copyWith(fontSize: 12.5),
-                    ),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: HorizonColors.primaryFixed,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          '${_gradeLabel(profile.gradeLevel)} • $seriesLabel',
-                          style: const TextStyle(
-                            color: HorizonColors.primaryDeep,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
               ),
             ),
           ],
         ),
         const SizedBox(height: 18),
 
-        // 2. Profile Progression Card (dual-color Stitch bar)
-        HorizonCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: HorizonColors.amberSoft,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(
-                      Icons.verified_rounded,
-                      size: 19,
-                      color: HorizonColors.warningFg,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'STATUT PROFIL',
-                          style: TextStyle(
-                            color: HorizonColors.warningFg,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.6,
-                          ),
-                        ),
-                        Text(
-                          'Complété à $pct %',
-                          style: textTheme.titleMedium?.copyWith(
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () => context.push('/orientation/onboarding'),
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(48, 48),
-                      foregroundColor: HorizonColors.primary,
-                    ),
-                    child: const Text('Compléter →'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              ClipRRect(
+        // 2. Large Editorial Greeting & Context Pill
+        Text(
+          greeting,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: textTheme.headlineSmall?.copyWith(fontSize: 27),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: HorizonColors.primaryFixed,
                 borderRadius: BorderRadius.circular(999),
-                child: Container(
-                  height: 10,
-                  color: HorizonColors.surfaceHigh,
-                  child: FractionallySizedBox(
-                    alignment: Alignment.centerLeft,
-                    widthFactor: (pct / 100).clamp(0.06, 1.0),
-                    child: Container(
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            HorizonColors.primary,
-                            HorizonColors.amberGlow,
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+              ),
+              child: Text(
+                '${_gradeLabel(profile.gradeLevel)} • $seriesLabel',
+                style: const TextStyle(
+                  color: HorizonColors.primary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  HorizonStatusBadge(
-                    label: _mobilityLabel(profile.mobilityPreference),
-                    kind: HorizonStatusKind.validated,
-                  ),
-                  HorizonStatusBadge(
-                    label: data.sessionsCount > 0
-                        ? '${data.sessionsCount} test(s) RIASEC'
-                        : 'Test RIASEC à faire',
-                    kind: data.sessionsCount > 0
-                        ? HorizonStatusKind.eligible
-                        : HorizonStatusKind.pending,
-                  ),
-                ],
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: HorizonColors.surfaceLow,
+                borderRadius: BorderRadius.circular(999),
               ),
-            ],
-          ),
+              child: Text(
+                _mobilityLabel(profile.mobilityPreference),
+                style: const TextStyle(
+                  color: HorizonColors.textSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 18),
 
-        // 3. Featured AI Counselor Card (Stitch Atmospheric Navy Gradient)
+        // 3. Midnight Ink Spotlight Hero Card (AI Counselor)
         Container(
+          clipBehavior: Clip.antiAlias,
           decoration: ShapeDecoration(
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                HorizonColors.primaryDeep,
-                HorizonColors.primary,
-                Color(0xFF264191),
-              ],
+              colors: [HorizonColors.primaryDeep, HorizonColors.primary],
             ),
             shape: ContinuousRectangleBorder(
-              borderRadius: BorderRadius.circular(36),
+              borderRadius: BorderRadius.circular(40),
             ),
             shadows: const [
               BoxShadow(
-                color: Color(0x2E00236F),
-                blurRadius: 20,
-                offset: Offset(0, 8),
+                color: Color(0x240B1F44),
+                blurRadius: 22,
+                offset: Offset(0, 10),
               ),
             ],
           ),
           child: Stack(
             children: [
               Positioned(
-                top: -28,
-                right: -28,
+                top: -36,
+                right: -32,
                 child: Container(
-                  width: 130,
-                  height: 130,
+                  width: 140,
+                  height: 140,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: HorizonColors.amberGlow.withValues(alpha: 0.16),
+                    gradient: RadialGradient(
+                      colors: [
+                        HorizonColors.amberGlow.withValues(alpha: 0.28),
+                        HorizonColors.amberGlow.withValues(alpha: 0.0),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -455,80 +329,70 @@ class _DashboardContent extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              CircleAvatar(
-                                radius: 3.5,
-                                backgroundColor: HorizonColors.amberGlow,
-                              ),
-                              SizedBox(width: 6),
-                              Text(
-                                'RAG Certifié Tchad • 24/7',
-                                style: TextStyle(
-                                  color: HorizonColors.amberSoft,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
+                          width: 7,
+                          height: 7,
+                          decoration: const BoxDecoration(
+                            color: HorizonColors.emeraldBright,
+                            shape: BoxShape.circle,
                           ),
                         ),
-                        const Icon(
-                          Icons.auto_awesome_rounded,
-                          color: HorizonColors.amberSoft,
-                          size: 22,
+                        const SizedBox(width: 7),
+                        const Expanded(
+                          child: Text(
+                            'Sources vérifiées Tchad • Afrique • Europe',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: HorizonColors.amberSoft,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
                     const Text(
-                      'Quel métier correspond à ton profil ?',
+                      'Conseiller IA TchadÉlan',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 20,
+                        fontSize: 21,
                         fontWeight: FontWeight.w800,
-                        height: 1.25,
+                        letterSpacing: -0.4,
                       ),
                     ),
                     const SizedBox(height: 6),
                     const Text(
-                      'Pose tes questions sur les filières, débouchés et coûts au Tchad, '
-                      'en Afrique et en Europe.',
+                      'Pose tes questions sur les filières, bourses, coûts FCFA et '
+                      'dossiers d’admission sans aucune invention.',
                       style: TextStyle(
-                        color: Color(0xFFDCE9FF),
+                        color: Color(0xFFD5DFEF),
                         fontSize: 13.5,
                         height: 1.45,
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 18),
                     HorizonPressable(
                       haptic: HorizonHapticKind.light,
                       onTap: () => context.go('/chat'),
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 48),
+                        constraints: const BoxConstraints(minHeight: 50),
                         child: SizedBox(
                           width: double.infinity,
                           child: ElevatedButton.icon(
                             key: const Key('home_open_chat_button'),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: HorizonColors.surface,
+                              backgroundColor: HorizonColors.amberGlow,
                               foregroundColor: HorizonColors.primaryDeep,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
                             ),
                             onPressed: () => context.go('/chat'),
-                            icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
-                            label: const Text('Lancer le Chat d’orientation'),
+                            icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+                            label: const Text('Poser une question'),
                           ),
                         ),
                       ),
@@ -539,40 +403,180 @@ class _DashboardContent extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 14),
 
-        // 4. Recommended Pathways Section
+        // 4. Symmetric 2-Column Apple Bento Grid
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: HorizonPressable(
+                  haptic: HorizonHapticKind.selection,
+                  onTap: () => context.go('/profile'),
+                  child: HorizonCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Container(
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(
+                                color: HorizonColors.primaryFixed,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Icon(
+                                Icons.person_outline_rounded,
+                                size: 18,
+                                color: HorizonColors.primary,
+                              ),
+                            ),
+                            Text(
+                              '$pct %',
+                              style: const TextStyle(
+                                color: HorizonColors.primary,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                fontFeatures: [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'Profil scolaire',
+                          style: TextStyle(
+                            color: HorizonColors.textPrimary,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(999),
+                          child: Container(
+                            height: 6,
+                            color: HorizonColors.surfaceLow,
+                            child: FractionallySizedBox(
+                              alignment: Alignment.centerLeft,
+                              widthFactor: (pct / 100).clamp(0.08, 1.0),
+                              child: Container(color: HorizonColors.amberGlow),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Mettre à jour →',
+                          style: TextStyle(
+                            color: HorizonColors.textSecondary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: HorizonPressable(
+                  key: const Key('home_start_orientation_button'),
+                  haptic: HorizonHapticKind.light,
+                  onTap: () => context.push('/orientation/onboarding'),
+                  child: HorizonCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Container(
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(
+                                color: HorizonColors.amberSoft,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Icon(
+                                Icons.explore_outlined,
+                                size: 18,
+                                color: HorizonColors.warningFg,
+                              ),
+                            ),
+                            const Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 18,
+                              color: HorizonColors.primary,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'Test RIASEC',
+                          style: TextStyle(
+                            color: HorizonColors.textPrimary,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          topCodes.isNotEmpty
+                              ? topCodes.take(3).join(' • ')
+                              : '18 questions',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: HorizonColors.primary,
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w800,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          programs.isEmpty ? 'Lancer le test' : 'Refaire le test',
+                          style: const TextStyle(
+                            color: HorizonColors.textSecondary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 22),
+
+        // 5. Recommended Pathways Editorial Carousel
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'PARCOURS ADAPTÉS',
-                    style: TextStyle(
-                      color: HorizonColors.warningFg,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.6,
-                    ),
-                  ),
-                  Text('Filières recommandées', style: textTheme.titleMedium),
-                ],
-              ),
+              child: Text('Tes pistes recommandées', style: textTheme.titleMedium),
             ),
             TextButton(
               onPressed: () => context.go('/explore'),
-              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                foregroundColor: HorizonColors.primary,
+              ),
               child: const Text('Voir tout'),
             ),
           ],
         ),
-        const SizedBox(height: 10),
-        if (programs.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        if (programs.isNotEmpty)
           SizedBox(
-            height: 210,
+            height: 184,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: programs.length,
@@ -580,7 +584,7 @@ class _DashboardContent extends StatelessWidget {
               itemBuilder: (context, index) {
                 final program = programs[index];
                 return SizedBox(
-                  width: 260,
+                  width: 248,
                   child: HorizonCard(
                     onTap: () => _openProgramSheet(context, program),
                     child: Column(
@@ -595,14 +599,14 @@ class _DashboardContent extends StatelessWidget {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: HorizonColors.primaryDeep,
+                                color: HorizonColors.amberSoft,
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(
                                 '${program.matchScore} % Match',
                                 style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
+                                  color: HorizonColors.warningFg,
+                                  fontSize: 11.5,
                                   fontWeight: FontWeight.w800,
                                   fontFeatures: [FontFeature.tabularFigures()],
                                 ),
@@ -619,55 +623,43 @@ class _DashboardContent extends StatelessWidget {
                               ),
                           ],
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 12),
                         Text(
                           program.title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.titleMedium,
                         ),
-                        if (program.level.isNotEmpty) ...[
-                          const SizedBox(height: 4),
+                        const SizedBox(height: 4),
+                        if (program.level.isNotEmpty)
                           Text(
                             program.level,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: textTheme.bodyMedium?.copyWith(fontSize: 12.5),
                           ),
-                        ],
                         const Spacer(),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: HorizonColors.surfaceLow,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  'Voir les raisons',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: HorizonColors.primary,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 12.5,
-                                  ),
+                        const Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                'Voir la fiche',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: HorizonColors.primary,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 12.5,
                                 ),
                               ),
-                              SizedBox(width: 4),
-                              Icon(
-                                Icons.arrow_forward_rounded,
-                                size: 15,
-                                color: HorizonColors.primary,
-                              ),
-                            ],
-                          ),
+                            ),
+                            SizedBox(width: 4),
+                            Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 14,
+                              color: HorizonColors.primary,
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -675,57 +667,53 @@ class _DashboardContent extends StatelessWidget {
                 );
               },
             ),
-          ),
-          const SizedBox(height: 16),
-        ],
-
-        // 5. Launch / Retake RIASEC Test Callout Card
-        HorizonCard(
-          tonal: true,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                programs.isEmpty
-                    ? 'Découvre les filières qui te correspondent'
-                    : 'Affiner ton profil d’orientation',
-                style: textTheme.titleMedium,
-              ),
-              const SizedBox(height: 6),
-              Text(
-                programs.isEmpty
-                    ? 'Réponds aux 18 questions RIASEC pour obtenir un classement neutre adapté au Tchad.'
-                    : 'Tu peux mettre à jour tes matières ou repasser le test RIASEC à tout moment.',
-                style: textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 14),
-              HorizonPressable(
-                haptic: HorizonHapticKind.light,
-                onTap: () => context.push('/orientation/onboarding'),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      key: const Key('home_start_orientation_button'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: HorizonColors.amberGlow,
-                        foregroundColor: HorizonColors.textPrimary,
-                      ),
-                      onPressed: () => context.push('/orientation/onboarding'),
-                      child: Text(
-                        programs.isEmpty
-                            ? 'Lancer mon test d’orientation'
-                            : 'Refaire mon test d’orientation',
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
+          )
+        else
+          HorizonCard(
+            tonal: true,
+            onTap: () => context.push('/orientation/onboarding'),
+            child: Row(
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: HorizonColors.surface,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.compass_calibration_outlined,
+                    color: HorizonColors.primary,
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Découvre tes pistes sur mesure',
+                        style: TextStyle(
+                          color: HorizonColors.textPrimary,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14.5,
+                        ),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'Passe le test RIASEC en 3 minutes pour voir tes filières compatibles.',
+                        style: TextStyle(
+                          color: HorizonColors.textSecondary,
+                          fontSize: 12.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded, color: HorizonColors.textMuted),
+              ],
+            ),
           ),
-        ),
       ],
     );
   }
@@ -740,27 +728,43 @@ class _DashboardSkeleton extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         Container(
-          height: 64,
+          height: 44,
           decoration: BoxDecoration(
             color: HorizonColors.surfaceLow,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(14),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 18),
         Container(
-          height: 130,
-          decoration: BoxDecoration(
-            color: HorizonColors.surface,
-            borderRadius: BorderRadius.circular(20),
-          ),
-        ),
-        const SizedBox(height: 16),
-        Container(
-          height: 190,
+          height: 196,
           decoration: BoxDecoration(
             color: HorizonColors.surfaceHigh,
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(24),
           ),
+        ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            Expanded(
+              child: Container(
+                height: 132,
+                decoration: BoxDecoration(
+                  color: HorizonColors.surface,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Container(
+                height: 132,
+                decoration: BoxDecoration(
+                  color: HorizonColors.surface,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );

@@ -7,8 +7,8 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/theme/horizon_colors.dart';
 import '../../../core/widgets/horizon_birth_date_field.dart';
 import '../../../core/widgets/horizon_card.dart';
-import '../../../core/widgets/horizon_pressable.dart';
-import '../../../core/widgets/horizon_status_badge.dart';
+import '../../../core/widgets/horizon_grouped_list.dart';
+import '../../../core/widgets/horizon_sheet_header.dart';
 import '../../auth/application/auth_session_provider.dart';
 import '../../home/data/dashboard_provider.dart';
 import '../../orientation/domain/orientation_models.dart';
@@ -44,16 +44,7 @@ class ProfileScreen extends ConsumerWidget {
     final asyncBundle = ref.watch(fullProfileProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Mon Profil'),
-        actions: [
-          IconButton(
-            tooltip: 'Actualiser',
-            onPressed: () => ref.invalidate(fullProfileProvider),
-            icon: const Icon(Icons.refresh_rounded),
-          ),
-        ],
-      ),
+      backgroundColor: HorizonColors.canvas,
       body: SafeArea(
         child: asyncBundle.when(
           loading: () => const _ProfileSkeleton(),
@@ -146,11 +137,19 @@ class _ProfileContent extends StatelessWidget {
             : 'Mineur • Protection EF-16';
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
       children: [
-        // 1. Identity Card (Deep Navy Stitch Header)
+        Text(
+          'Mon Profil',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: textTheme.headlineSmall?.copyWith(fontSize: 24),
+        ),
+        const SizedBox(height: 14),
+
+        // 1. Apple ID-style Midnight Ink Identity Card
         Container(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(18),
           decoration: ShapeDecoration(
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
@@ -158,13 +157,13 @@ class _ProfileContent extends StatelessWidget {
               colors: [HorizonColors.primaryDeep, HorizonColors.primary],
             ),
             shape: ContinuousRectangleBorder(
-              borderRadius: BorderRadius.circular(36),
+              borderRadius: BorderRadius.circular(38),
             ),
             shadows: const [
               BoxShadow(
-                color: Color(0x2800236F),
-                blurRadius: 18,
-                offset: Offset(0, 6),
+                color: Color(0x1E0B1F44),
+                blurRadius: 20,
+                offset: Offset(0, 8),
               ),
             ],
           ),
@@ -174,19 +173,21 @@ class _ProfileContent extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    width: 52,
-                    height: 52,
+                    width: 56,
+                    height: 56,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(16),
+                    decoration: ShapeDecoration(
+                      color: Colors.white.withValues(alpha: 0.14),
+                      shape: ContinuousRectangleBorder(
+                        borderRadius: BorderRadius.circular(28),
+                      ),
                     ),
                     child: Text(
                       initials.isEmpty ? 'TE' : initials,
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w800,
-                        fontSize: 18,
+                        fontSize: 19,
                       ),
                     ),
                   ),
@@ -201,6 +202,7 @@ class _ProfileContent extends StatelessWidget {
                             color: Colors.white,
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
+                            letterSpacing: -0.3,
                           ),
                         ),
                         if (user != null && user.email.isNotEmpty)
@@ -209,7 +211,7 @@ class _ProfileContent extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: Color(0xFFDCE9FF),
+                              color: Color(0xFFD5DFEF),
                               fontSize: 12.5,
                             ),
                           ),
@@ -233,9 +235,9 @@ class _ProfileContent extends StatelessWidget {
                 runSpacing: 6,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: Colors.white.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
@@ -248,7 +250,7 @@ class _ProfileContent extends StatelessWidget {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
                       color: HorizonColors.amberGlow,
                       borderRadius: BorderRadius.circular(999),
@@ -256,7 +258,7 @@ class _ProfileContent extends StatelessWidget {
                     child: Text(
                       'Profil $pct %',
                       style: const TextStyle(
-                        color: HorizonColors.textPrimary,
+                        color: HorizonColors.primaryDeep,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w800,
                         fontFeatures: [FontFeature.tabularFigures()],
@@ -268,212 +270,143 @@ class _ProfileContent extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 20),
 
-        // 2. Academic & Guardian Details
-        HorizonCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text('Parcours & Coordonnées', style: textTheme.titleMedium),
-                  ),
-                  TextButton.icon(
-                    key: const Key('profile_edit_button'),
-                    onPressed: onEdit,
-                    style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                    icon: const Icon(Icons.edit_outlined, size: 17),
-                    label: const Text('Modifier'),
-                  ),
-                ],
-              ),
-              const Divider(height: 16),
-              _InfoLine(
-                label: 'Date de naissance',
-                value: birthDateDisplay,
-              ),
-              _InfoLine(
-                label: 'Établissement',
-                value: profile.schoolName.isEmpty ? 'Non renseigné' : profile.schoolName,
-              ),
-              _InfoLine(
-                label: 'Ville',
-                value: profile.city.isEmpty ? 'Non renseignée' : profile.city,
-              ),
-              _InfoLine(
-                label: 'Classe / Série',
-                value: '${profile.gradeLevel.isEmpty ? "-" : profile.gradeLevel} • '
-                    '${profile.series.isEmpty ? "-" : "Série ${profile.series}"}',
-              ),
-              _InfoLine(
-                label: 'Budget max',
-                value: profile.budgetMaxFcfa == null
-                    ? 'Non défini'
-                    : '${profile.budgetMaxFcfa} FCFA/an',
-              ),
-              if (profile.parentName.isNotEmpty || profile.parentEmail.isNotEmpty)
-                _InfoLine(
-                  label: 'Parent / Tuteur',
-                  value: '${profile.parentName} (${profile.parentEmail})',
-                ),
-            ],
+        // 2. Grouped Academic & Guardian Section
+        HorizonGroupedSection(
+          title: 'Parcours & Coordonnées',
+          trailing: TextButton.icon(
+            key: const Key('profile_edit_button'),
+            onPressed: onEdit,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(48, 36),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              foregroundColor: HorizonColors.primary,
+            ),
+            icon: const Icon(Icons.edit_outlined, size: 16),
+            label: const Text('Modifier', style: TextStyle(fontWeight: FontWeight.w700)),
           ),
+          children: [
+            HorizonGroupedRow(
+              leadingIcon: Icons.cake_outlined,
+              iconBg: HorizonColors.amberSoft,
+              iconColor: HorizonColors.warningFg,
+              title: 'Date de naissance',
+              subtitle: birthDateDisplay,
+            ),
+            HorizonGroupedRow(
+              leadingIcon: Icons.school_outlined,
+              iconBg: HorizonColors.primaryFixed,
+              iconColor: HorizonColors.primary,
+              title: 'Établissement',
+              subtitle: profile.schoolName.isEmpty ? 'Non renseigné' : profile.schoolName,
+            ),
+            HorizonGroupedRow(
+              leadingIcon: Icons.location_on_outlined,
+              iconBg: HorizonColors.surfaceLow,
+              iconColor: HorizonColors.primary,
+              title: 'Ville',
+              subtitle: profile.city.isEmpty ? 'Non renseignée' : profile.city,
+            ),
+            HorizonGroupedRow(
+              leadingIcon: Icons.menu_book_outlined,
+              iconBg: HorizonColors.infoBg,
+              iconColor: HorizonColors.infoFg,
+              title: 'Classe & Série',
+              subtitle: '${profile.gradeLevel.isEmpty ? "-" : profile.gradeLevel} • '
+                  '${profile.series.isEmpty ? "-" : "Série ${profile.series}"}',
+            ),
+            HorizonGroupedRow(
+              leadingIcon: Icons.payments_outlined,
+              iconBg: HorizonColors.successBg,
+              iconColor: HorizonColors.successFg,
+              title: 'Budget max',
+              subtitle: profile.budgetMaxFcfa == null
+                  ? 'Non défini'
+                  : '${profile.budgetMaxFcfa} FCFA/an',
+              showDivider:
+                  profile.parentName.isNotEmpty || profile.parentEmail.isNotEmpty,
+            ),
+            if (profile.parentName.isNotEmpty || profile.parentEmail.isNotEmpty)
+              HorizonGroupedRow(
+                leadingIcon: Icons.family_restroom_rounded,
+                iconBg: HorizonColors.warningBg,
+                iconColor: HorizonColors.warningFg,
+                title: 'Parent / Tuteur',
+                subtitle: '${profile.parentName} (${profile.parentEmail})',
+                showDivider: false,
+              ),
+          ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 20),
 
         // 3. Orientation Sessions History
-        HorizonCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Historique RIASEC (${bundle.sessions.length})',
-                style: textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              if (bundle.sessions.isEmpty)
-                Text(
-                  'Aucun test RIASEC enregistré pour le moment.',
-                  style: textTheme.bodyMedium,
-                )
-              else
-                for (final sess in bundle.sessions.take(5)) ...[
-                  HorizonPressable(
-                    haptic: HorizonHapticKind.selection,
-                    onTap: () => context.push('/orientation/result', extra: sess),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      margin: const EdgeInsets.only(bottom: 8),
-                      decoration: BoxDecoration(
-                        color: HorizonColors.surfaceLow,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Profil : ${sess.topCodes.join(" - ")}',
-                                  style: const TextStyle(
-                                    color: HorizonColors.primaryDeep,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                Text(
-                                  sess.completedAt.length >= 10
-                                      ? 'Complété le ${sess.completedAt.substring(0, 10)}'
-                                      : 'Session enregistrée',
-                                  style: textTheme.bodyMedium?.copyWith(fontSize: 12),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const Icon(
-                            Icons.chevron_right_rounded,
-                            color: HorizonColors.primary,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              if (bundle.snapshots.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Text(
-                  'Snapshots annuels (EF-15) : ${bundle.snapshots.length}',
-                  style: const TextStyle(
-                    color: HorizonColors.textSecondary,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: [FontFeature.tabularFigures()],
+        HorizonGroupedSection(
+          title: 'Historique RIASEC (${bundle.sessions.length})',
+          children: [
+            if (bundle.sessions.isEmpty)
+              const HorizonGroupedRow(
+                leadingIcon: Icons.explore_outlined,
+                title: 'Aucun test RIASEC enregistré',
+                subtitle: 'Lance le questionnaire depuis l’accueil.',
+                showDivider: false,
+              )
+            else ...[
+              for (var i = 0; i < bundle.sessions.take(5).length; i++)
+                HorizonGroupedRow(
+                  leadingIcon: Icons.auto_graph_rounded,
+                  iconBg: HorizonColors.amberSoft,
+                  iconColor: HorizonColors.warningFg,
+                  title: 'Profil : ${bundle.sessions[i].topCodes.join(" - ")}',
+                  subtitle: bundle.sessions[i].completedAt.length >= 10
+                      ? 'Complété le ${bundle.sessions[i].completedAt.substring(0, 10)}'
+                      : 'Session enregistrée',
+                  showChevron: true,
+                  showDivider: i < bundle.sessions.take(5).length - 1 ||
+                      bundle.snapshots.isNotEmpty,
+                  onTap: () => context.push(
+                    '/orientation/result',
+                    extra: bundle.sessions[i],
                   ),
                 ),
-              ],
             ],
-          ),
+            if (bundle.snapshots.isNotEmpty)
+              HorizonGroupedRow(
+                leadingIcon: Icons.history_rounded,
+                iconBg: HorizonColors.surfaceLow,
+                iconColor: HorizonColors.textSecondary,
+                title: 'Snapshots annuels (EF-15) : ${bundle.snapshots.length}',
+                showDivider: false,
+              ),
+          ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 20),
 
-        // 4. Privacy & Sign Out
-        HorizonCard(
-          tonal: true,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: HorizonStatusBadge(
-                  label: 'Zéro PII envoyée à l’IA',
-                  kind: HorizonStatusKind.eligible,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                'Ton nom, e-mail et téléphone restent strictement privés et ne sont '
-                'jamais transmis au modèle Gemini.',
-                style: textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 14),
-              ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    key: const Key('profile_sign_out_button'),
-                    onPressed: onSignOut,
-                    child: const Text('Se déconnecter'),
-                  ),
-                ),
-              ),
-            ],
-          ),
+        // 4. Privacy & Sign Out (Apple Settings Group)
+        HorizonGroupedSection(
+          title: 'Confidentialité & Compte',
+          children: [
+            const HorizonGroupedRow(
+              leadingIcon: Icons.verified_user_outlined,
+              iconBg: HorizonColors.successBg,
+              iconColor: HorizonColors.successFg,
+              title: 'Zéro PII envoyée à l’IA',
+              subtitle:
+                  'Ton nom, e-mail et téléphone ne sont jamais transmis au modèle Gemini.',
+            ),
+            HorizonGroupedRow(
+              key: const Key('profile_sign_out_button'),
+              leadingIcon: Icons.logout_rounded,
+              iconBg: HorizonColors.crimsonSoft,
+              iconColor: HorizonColors.crimson,
+              title: 'Se déconnecter',
+              destructive: true,
+              showDivider: false,
+              onTap: onSignOut,
+            ),
+          ],
         ),
       ],
-    );
-  }
-}
-
-class _InfoLine extends StatelessWidget {
-  const _InfoLine({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 112,
-            child: Text(
-              label,
-              style: const TextStyle(
-                color: HorizonColors.textMuted,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: const TextStyle(
-                color: HorizonColors.textPrimary,
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -568,22 +501,11 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFCBD5E1),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                ),
+              const HorizonSheetHeader(
+                title: 'Modifier mon profil',
+                subtitle: 'Tes informations restent strictement confidentielles',
               ),
               const SizedBox(height: 14),
-              Text(
-                'Modifier mon profil',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 20),
-              ),
-              const SizedBox(height: 12),
               if (_error != null) ...[
                 Container(
                   padding: const EdgeInsets.all(10),
@@ -637,7 +559,7 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
               ),
               const SizedBox(height: 16),
               ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 50),
+                constraints: const BoxConstraints(minHeight: 52),
                 child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
@@ -681,7 +603,7 @@ class _ProfileSkeleton extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Container(
-          height: 170,
+          height: 210,
           decoration: BoxDecoration(
             color: HorizonColors.surface,
             borderRadius: BorderRadius.circular(20),

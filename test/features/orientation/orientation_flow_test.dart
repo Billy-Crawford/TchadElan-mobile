@@ -196,7 +196,7 @@ void main() {
 
     // 5. Écran de résultats neutre
     expect(find.text('Classement 100 % neutre'), findsOneWidget);
-    expect(find.text('Investigateur'), findsOneWidget);
+    expect(find.textContaining('Investigateur'), findsOneWidget);
     expect(find.text('Génie Civil & BTP'), findsOneWidget);
     expect(find.text('85 %'), findsOneWidget);
   });

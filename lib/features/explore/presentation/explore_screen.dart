@@ -7,6 +7,8 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/theme/horizon_colors.dart';
 import '../../../core/widgets/horizon_card.dart';
 import '../../../core/widgets/horizon_pressable.dart';
+import '../../../core/widgets/horizon_segmented_control.dart';
+import '../../../core/widgets/horizon_sheet_header.dart';
 import '../../../core/widgets/horizon_status_badge.dart';
 import '../data/explore_repository.dart';
 import '../domain/explore_models.dart';
@@ -110,27 +112,57 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         fromCache: res.fromCache,
         verifiedAt: res.data.summary.verifiedAt,
         bodyChildren: [
-          Text(res.data.summary.summary),
+          Text(
+            res.data.summary.summary,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
           if (res.data.admissionRequirements.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            const Text(
-              'Conditions d’accès',
-              style: TextStyle(fontWeight: FontWeight.w700),
+            const SizedBox(height: 14),
+            const _DetailSectionBlock(
+              title: 'Conditions d’accès',
+              body: null,
             ),
-            const SizedBox(height: 4),
-            Text(res.data.admissionRequirements),
+            Text(
+              res.data.admissionRequirements,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
           ],
           if (res.data.outletsByZone.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            const Text(
-              'Débouchés par zone',
-              style: TextStyle(fontWeight: FontWeight.w700),
+            const SizedBox(height: 14),
+            const _DetailSectionBlock(
+              title: 'Débouchés par zone',
+              body: null,
             ),
-            const SizedBox(height: 4),
             for (final entry in res.data.outletsByZone.entries)
               Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text('• ${entry.key.toUpperCase()} : ${entry.value}'),
+                padding: const EdgeInsets.only(bottom: 5),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                      margin: const EdgeInsets.only(top: 1, right: 8),
+                      decoration: BoxDecoration(
+                        color: HorizonColors.primaryFixed,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        entry.key.toUpperCase(),
+                        style: const TextStyle(
+                          color: HorizonColors.primary,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        entry.value.toString(),
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                    ),
+                  ],
+                ),
               ),
           ],
         ],
@@ -157,24 +189,43 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         fromCache: res.fromCache,
         verifiedAt: res.data.summary.verifiedAt,
         bodyChildren: [
-          Text(res.data.summary.description),
+          Text(
+            res.data.summary.description,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
           if (res.data.requiredSkills.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            const Text(
-              'Compétences clés',
-              style: TextStyle(fontWeight: FontWeight.w700),
+            const SizedBox(height: 14),
+            const _DetailSectionBlock(title: 'Compétences clés', body: null),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final skill in res.data.requiredSkills)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: HorizonColors.surfaceLow,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      skill,
+                      style: const TextStyle(
+                        color: HorizonColors.textPrimary,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+              ],
             ),
-            const SizedBox(height: 4),
-            Text(res.data.requiredSkills.join(' • ')),
           ],
           if (res.data.evolutionProspects.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            const Text(
-              'Perspectives d’évolution',
-              style: TextStyle(fontWeight: FontWeight.w700),
+            const SizedBox(height: 14),
+            const _DetailSectionBlock(title: 'Perspectives d’évolution', body: null),
+            Text(
+              res.data.evolutionProspects,
+              style: Theme.of(context).textTheme.bodyMedium,
             ),
-            const SizedBox(height: 4),
-            Text(res.data.evolutionProspects),
           ],
         ],
         ctaLabel: 'Explorer avec le Conseiller IA',
@@ -204,15 +255,15 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             res.data.description.isEmpty
                 ? 'Établissement répertorié dans l’annuaire neutre TchadElan.'
                 : res.data.description,
+            style: Theme.of(context).textTheme.bodyLarge,
           ),
           if (res.data.admissionDeadlines.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            const Text(
-              'Calendrier d’admission',
-              style: TextStyle(fontWeight: FontWeight.w700),
+            const SizedBox(height: 14),
+            const _DetailSectionBlock(title: 'Calendrier d’admission', body: null),
+            Text(
+              res.data.admissionDeadlines,
+              style: Theme.of(context).textTheme.bodyMedium,
             ),
-            const SizedBox(height: 4),
-            Text(res.data.admissionDeadlines),
           ],
         ],
         ctaLabel: 'Demander une mise en relation',
@@ -245,59 +296,37 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       builder: (ctx) => SafeArea(
         child: DraggableScrollableSheet(
           expand: false,
-          initialChildSize: 0.65,
+          initialChildSize: 0.68,
           maxChildSize: 0.9,
           minChildSize: 0.4,
           builder: (_, controller) => ListView(
             controller: controller,
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
             children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFCBD5E1),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                ),
+              HorizonSheetHeader(
+                title: title,
+                subtitle: subtitle.isNotEmpty ? subtitle : null,
               ),
-              const SizedBox(height: 14),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  if (fromCache)
-                    const HorizonStatusBadge(
-                      label: 'Enregistrée hors-ligne EF-18',
-                      kind: HorizonStatusKind.validated,
-                    )
-                  else
-                    HorizonStatusBadge(
-                      label: verifiedAt != null && verifiedAt.length >= 10
-                          ? 'Vérifiée le ${verifiedAt.substring(0, 10)}'
-                          : 'Fiche vérifiée',
-                      kind: HorizonStatusKind.eligible,
-                    ),
-                ],
+              const SizedBox(height: 10),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: fromCache
+                    ? const HorizonStatusBadge(
+                        label: 'Enregistrée hors-ligne EF-18',
+                        kind: HorizonStatusKind.validated,
+                      )
+                    : HorizonStatusBadge(
+                        label: verifiedAt != null && verifiedAt.length >= 10
+                            ? 'Vérifiée le ${verifiedAt.substring(0, 10)}'
+                            : 'Fiche vérifiée',
+                        kind: HorizonStatusKind.eligible,
+                      ),
               ),
-              const SizedBox(height: 12),
-              Text(title, style: Theme.of(ctx).textTheme.headlineSmall),
-              if (subtitle.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  style: const TextStyle(
-                    color: HorizonColors.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
               const SizedBox(height: 14),
               ...bodyChildren,
-              const SizedBox(height: 20),
+              const SizedBox(height: 22),
               ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 50),
+                constraints: const BoxConstraints(minHeight: 52),
                 child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
@@ -318,137 +347,171 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final count = switch (_tab) {
+      _ExploreTab.programs => _programs.length,
+      _ExploreTab.careers => _careers.length,
+      _ExploreTab.schools => _schools.length,
+    };
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Débouchés & Fiches'),
-        actions: [
-          IconButton(
-            tooltip: 'Actualiser',
-            onPressed: _loadCurrentTab,
-            icon: const Icon(Icons.refresh_rounded),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          // Segmented switcher
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-            child: Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: HorizonColors.surfaceLow,
-                borderRadius: BorderRadius.circular(14),
-              ),
+      backgroundColor: HorizonColors.canvas,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Editorial Apple Header
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
               child: Row(
                 children: [
-                  _SegmentTab(
-                    key: const Key('explore_tab_programs'),
+                  Expanded(
+                    child: Text(
+                      'Débouchés & Fiches',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 24),
+                    ),
+                  ),
+                  if (!_loading && count > 0)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: HorizonColors.surfaceLow,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        '$count',
+                        style: const TextStyle(
+                          color: HorizonColors.primary,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+
+            // Segmented Switcher
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: HorizonSegmentedControl<_ExploreTab>(
+                selectedValue: _tab,
+                onChanged: (next) {
+                  setState(() => _tab = next);
+                  _loadCurrentTab();
+                },
+                segments: const [
+                  HorizonSegment(
+                    itemKey: Key('explore_tab_programs'),
+                    value: _ExploreTab.programs,
                     label: 'Filières',
-                    selected: _tab == _ExploreTab.programs,
-                    onTap: () {
-                      setState(() => _tab = _ExploreTab.programs);
-                      _loadCurrentTab();
-                    },
                   ),
-                  _SegmentTab(
-                    key: const Key('explore_tab_careers'),
+                  HorizonSegment(
+                    itemKey: Key('explore_tab_careers'),
+                    value: _ExploreTab.careers,
                     label: 'Métiers',
-                    selected: _tab == _ExploreTab.careers,
-                    onTap: () {
-                      setState(() => _tab = _ExploreTab.careers);
-                      _loadCurrentTab();
-                    },
                   ),
-                  _SegmentTab(
-                    key: const Key('explore_tab_schools'),
+                  HorizonSegment(
+                    itemKey: Key('explore_tab_schools'),
+                    value: _ExploreTab.schools,
                     label: 'Écoles',
-                    selected: _tab == _ExploreTab.schools,
-                    onTap: () {
-                      setState(() => _tab = _ExploreTab.schools);
-                      _loadCurrentTab();
-                    },
                   ),
                 ],
               ),
             ),
-          ),
 
-          // Search + zone filters
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: TextField(
-              key: const Key('explore_search_field'),
-              controller: _searchCtrl,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => _loadCurrentTab(),
-              decoration: InputDecoration(
-                hintText: 'Rechercher une filière, un métier, une école...',
-                prefixIcon: const Icon(Icons.search_rounded),
-                suffixIcon: IconButton(
-                  tooltip: 'Chercher',
-                  onPressed: _loadCurrentTab,
-                  icon: const Icon(Icons.arrow_forward_rounded),
-                ),
-              ),
-            ),
-          ),
-
-          if (_tab != _ExploreTab.careers) ...[
-            const SizedBox(height: 8),
-            SizedBox(
-              height: 40,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: _zones.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 8),
-                itemBuilder: (_, idx) {
-                  final (code, label) = _zones[idx];
-                  final active = _zone == code;
-                  return ChoiceChip(
-                    label: Text(label),
-                    selected: active,
-                    selectedColor: HorizonColors.primary,
-                    labelStyle: TextStyle(
-                      color: active ? Colors.white : HorizonColors.textPrimary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    onSelected: (_) {
-                      HapticFeedback.selectionClick();
-                      setState(() => _zone = code);
-                      _loadCurrentTab();
-                    },
-                  );
-                },
-              ),
-            ),
-          ],
-
-          if (_fromCache)
+            // Search + Zone Filters
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: HorizonColors.warningBg,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Text(
-                  'Mode hors-ligne • Fiches en cache local (EF-18)',
-                  style: TextStyle(
-                    color: HorizonColors.warningFg,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: TextField(
+                key: const Key('explore_search_field'),
+                controller: _searchCtrl,
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => _loadCurrentTab(),
+                decoration: InputDecoration(
+                  hintText: 'Rechercher une filière, un métier, une école...',
+                  prefixIcon: const Icon(Icons.search_rounded, color: HorizonColors.textMuted),
+                  suffixIcon: IconButton(
+                    tooltip: 'Chercher',
+                    onPressed: _loadCurrentTab,
+                    icon: const Icon(Icons.arrow_forward_rounded, color: HorizonColors.primary),
                   ),
                 ),
               ),
             ),
 
-          const SizedBox(height: 8),
-          Expanded(child: _buildBody(context)),
-        ],
+            if (_tab != _ExploreTab.careers) ...[
+              const SizedBox(height: 10),
+              SizedBox(
+                height: 38,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: _zones.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 8),
+                  itemBuilder: (_, idx) {
+                    final (code, label) = _zones[idx];
+                    final active = _zone == code;
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(999),
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _zone = code);
+                        _loadCurrentTab();
+                      },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        curve: Curves.easeOutCubic,
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: active ? HorizonColors.primary : HorizonColors.surface,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: active ? HorizonColors.primary : HorizonColors.cardBorder,
+                          ),
+                        ),
+                        child: Text(
+                          label,
+                          style: TextStyle(
+                            color: active ? Colors.white : HorizonColors.textSecondary,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+
+            if (_fromCache)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: HorizonColors.warningBg,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Text(
+                    'Mode hors-ligne • Fiches en cache local (EF-18)',
+                    style: TextStyle(
+                      color: HorizonColors.warningFg,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+
+            const SizedBox(height: 10),
+            Expanded(child: _buildBody(context)),
+          ],
+        ),
       ),
     );
   }
@@ -537,7 +600,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       color: HorizonColors.primary,
       onRefresh: _loadCurrentTab,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.fromLTRB(16, 2, 16, 24),
         children: [
           if (_tab == _ExploreTab.programs)
             for (final program in _programs) ...[
@@ -545,49 +609,78 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 haptic: HorizonHapticKind.selection,
                 onTap: () => _openProgramDetail(program),
                 child: HorizonCard(
-                  child: Column(
+                  child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          if (program.level.isNotEmpty)
-                            HorizonStatusBadge(
-                              label: program.level,
-                              kind: HorizonStatusKind.validated,
-                            ),
-                          if (program.compatibleSeries.isNotEmpty)
-                            HorizonStatusBadge(
-                              label: 'Séries ${program.compatibleSeries.join("/")}',
-                              kind: HorizonStatusKind.eligible,
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        program.title,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        program.summary,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                      if (program.costMinFcfa != null) ...[
-                        const SizedBox(height: 10),
-                        Text(
-                          'Coût indicatif : dès ${program.costMinFcfa} FCFA/an',
-                          style: const TextStyle(
-                            color: HorizonColors.primaryDeep,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            fontFeatures: [FontFeature.tabularFigures()],
-                          ),
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: HorizonColors.primaryFixed,
+                          borderRadius: BorderRadius.circular(12),
                         ),
-                      ],
+                        child: const Icon(
+                          Icons.school_outlined,
+                          size: 20,
+                          color: HorizonColors.primary,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              program.title,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              program.summary,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                if (program.compatibleSeries.isNotEmpty)
+                                  HorizonStatusBadge(
+                                    label: 'Séries ${program.compatibleSeries.join("/")}',
+                                    kind: HorizonStatusKind.eligible,
+                                  ),
+                                if (program.costMinFcfa != null)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 9,
+                                      vertical: 5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: HorizonColors.amberSoft,
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: Text(
+                                      'Dès ${program.costMinFcfa} FCFA/an',
+                                      style: const TextStyle(
+                                        color: HorizonColors.warningFg,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                        fontFeatures: [FontFeature.tabularFigures()],
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        color: HorizonColors.textMuted,
+                      ),
                     ],
                   ),
                 ),
@@ -600,24 +693,45 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 haptic: HorizonHapticKind.selection,
                 onTap: () => _openCareerDetail(career),
                 child: HorizonCard(
-                  child: Column(
+                  child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const HorizonStatusBadge(
-                        label: 'Métier documenté',
-                        kind: HorizonStatusKind.eligible,
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: HorizonColors.amberSoft,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.work_outline_rounded,
+                          size: 20,
+                          color: HorizonColors.warningFg,
+                        ),
                       ),
-                      const SizedBox(height: 10),
-                      Text(
-                        career.title,
-                        style: Theme.of(context).textTheme.titleMedium,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              career.title,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              career.description,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        career.description,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodyMedium,
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        color: HorizonColors.textMuted,
                       ),
                     ],
                   ),
@@ -628,9 +742,12 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           if (_tab == _ExploreTab.schools) ...[
             const Padding(
               padding: EdgeInsets.only(bottom: 10),
-              child: HorizonStatusBadge(
-                label: 'Annuaire neutre • Sans classement sponsorisé',
-                kind: HorizonStatusKind.validated,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: HorizonStatusBadge(
+                  label: 'Annuaire neutre • Sans classement sponsorisé',
+                  kind: HorizonStatusKind.validated,
+                ),
               ),
             ),
             for (final school in _schools) ...[
@@ -641,14 +758,15 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   child: Row(
                     children: [
                       Container(
-                        width: 44,
-                        height: 44,
+                        width: 40,
+                        height: 40,
                         decoration: BoxDecoration(
                           color: HorizonColors.surfaceLow,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Icon(
                           Icons.account_balance_rounded,
+                          size: 20,
                           color: HorizonColors.primary,
                         ),
                       ),
@@ -686,54 +804,33 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   }
 }
 
-class _SegmentTab extends StatelessWidget {
-  const _SegmentTab({
-    super.key,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
+class _DetailSectionBlock extends StatelessWidget {
+  const _DetailSectionBlock({required this.title, required this.body});
 
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
+  final String title;
+  final String? body;
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(10),
-        onTap: () {
-          HapticFeedback.selectionClick();
-          onTap();
-        },
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 44),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: selected ? HorizonColors.surface : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
-            boxShadow: selected
-                ? const [
-                    BoxShadow(
-                      color: Color(0x0F1E3A8A),
-                      blurRadius: 6,
-                      offset: Offset(0, 2),
-                    ),
-                  ]
-                : null,
-          ),
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: selected ? HorizonColors.primaryDeep : HorizonColors.textSecondary,
-              fontSize: 13,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title.toUpperCase(),
+            style: const TextStyle(
+              color: HorizonColors.textMuted,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.6,
             ),
           ),
-        ),
+          if (body != null) ...[
+            const SizedBox(height: 4),
+            Text(body!, style: Theme.of(context).textTheme.bodyMedium),
+          ],
+        ],
       ),
     );
   }

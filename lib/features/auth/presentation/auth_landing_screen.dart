@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/horizon_colors.dart';
-import '../../../core/widgets/horizon_card.dart';
+import '../../../core/widgets/horizon_grouped_list.dart';
 import '../../../core/widgets/horizon_pressable.dart';
+import '../../../core/widgets/horizon_status_badge.dart';
 
-/// Écran d'accueil Auth Stitch N'Djamena Horizon 2.0 (100 % gratuit & neutre).
+/// Écran d'accueil Auth TchadÉlan v3.0 — Éditorial Apple HIG (100 % gratuit & neutre).
 class AuthLandingScreen extends StatelessWidget {
   const AuthLandingScreen({super.key});
 
@@ -14,14 +15,15 @@ class AuthLandingScreen extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
+      backgroundColor: HorizonColors.canvas,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
             return SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  minHeight: (constraints.maxHeight - 40).clamp(0.0, double.infinity),
+                  minHeight: (constraints.maxHeight - 36).clamp(0.0, double.infinity),
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -30,138 +32,85 @@ class AuthLandingScreen extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(22),
-                          decoration: ShapeDecoration(
-                            gradient: const LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                HorizonColors.primaryDeep,
-                                HorizonColors.primary,
+                        const SizedBox(height: 8),
+                        Center(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 14,
+                            ),
+                            decoration: ShapeDecoration(
+                              color: HorizonColors.surface,
+                              shape: ContinuousRectangleBorder(
+                                borderRadius: BorderRadius.circular(40),
+                                side: const BorderSide(color: HorizonColors.cardBorder),
+                              ),
+                              shadows: const [
+                                BoxShadow(
+                                  color: Color(0x0B0B1F44),
+                                  blurRadius: 20,
+                                  offset: Offset(0, 8),
+                                ),
                               ],
                             ),
-                            shape: ContinuousRectangleBorder(
-                              borderRadius: BorderRadius.circular(36),
+                            child: Image.asset(
+                              'assets/images/logo_tchadelan.png',
+                              height: 96,
+                              fit: BoxFit.contain,
                             ),
-                            shadows: const [
-                              BoxShadow(
-                                color: Color(0x2A00236F),
-                                blurRadius: 20,
-                                offset: Offset(0, 8),
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 5,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white.withValues(alpha: 0.14),
-                                      borderRadius: BorderRadius.circular(999),
-                                    ),
-                                    child: const Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          Icons.verified_rounded,
-                                          size: 14,
-                                          color: HorizonColors.amberGlow,
-                                        ),
-                                        SizedBox(width: 6),
-                                        Text(
-                                          '100 % gratuit • Orientation neutre',
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 11.5,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  Container(
-                                    padding: const EdgeInsets.all(4),
-                                    decoration: ShapeDecoration(
-                                      color: Colors.white,
-                                      shape: ContinuousRectangleBorder(
-                                        borderRadius: BorderRadius.circular(24),
-                                      ),
-                                    ),
-                                    child: Image.asset(
-                                      'assets/images/icon_tchadelan.png',
-                                      width: 42,
-                                      height: 42,
-                                      fit: BoxFit.contain,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 18),
-                              Text(
-                                'TchadElan',
-                                style: textTheme.headlineSmall?.copyWith(
-                                  fontSize: 30,
-                                  color: Colors.white,
-                                  letterSpacing: -0.6,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              const Text(
-                                'Choisis ta filière après le Bac avec des données '
-                                'vérifiées pour le Tchad, l’Afrique et l’Europe.',
-                                style: TextStyle(
-                                  color: Color(0xFFDCE9FF),
-                                  fontSize: 14.5,
-                                  height: 1.45,
-                                ),
-                              ),
-                            ],
                           ),
                         ),
-                        const SizedBox(height: 20),
-                        const HorizonCard(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Ton compagnon d’orientation',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 15,
-                                  color: HorizonColors.textPrimary,
-                                ),
-                              ),
-                              SizedBox(height: 12),
-                              _FeatureLine(
-                                icon: Icons.quiz_rounded,
-                                iconBg: HorizonColors.surfaceLow,
-                                iconColor: HorizonColors.primary,
-                                text: 'Test RIASEC 18 questions adapté au Tchad',
-                              ),
-                              SizedBox(height: 10),
-                              _FeatureLine(
-                                icon: Icons.auto_awesome_rounded,
-                                iconBg: HorizonColors.warningBg,
-                                iconColor: HorizonColors.warningFg,
-                                text: 'Conseiller IA strict avec sources citées',
-                              ),
-                              SizedBox(height: 10),
-                              _FeatureLine(
-                                icon: Icons.offline_pin_rounded,
-                                iconBg: HorizonColors.successBg,
-                                iconColor: HorizonColors.successFg,
-                                text: 'Fiches filières et écoles consultables hors ligne',
-                              ),
-                            ],
+                        const SizedBox(height: 18),
+                        const Center(
+                          child: HorizonStatusBadge(
+                            label: '100 % gratuit • Orientation neutre',
+                            kind: HorizonStatusKind.eligible,
                           ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Ton avenir après le Bac, éclairé.',
+                          textAlign: TextAlign.center,
+                          style: textTheme.headlineSmall?.copyWith(fontSize: 27),
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'TchadElan t’aide à choisir ta filière avec des fiches '
+                          'vérifiées au Tchad, en Afrique et en Europe.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: HorizonColors.textSecondary,
+                            fontSize: 14.5,
+                            height: 1.48,
+                          ),
+                        ),
+                        const SizedBox(height: 22),
+                        const HorizonGroupedSection(
+                          title: 'Ton compagnon d’orientation',
+                          children: [
+                            HorizonGroupedRow(
+                              leadingIcon: Icons.quiz_rounded,
+                              iconBg: HorizonColors.primaryFixed,
+                              iconColor: HorizonColors.primary,
+                              title: 'Test RIASEC 18 questions adapté au Tchad',
+                              subtitle: 'Profil d’intérêts et pistes de filières neutres',
+                            ),
+                            HorizonGroupedRow(
+                              leadingIcon: Icons.auto_awesome_rounded,
+                              iconBg: HorizonColors.amberSoft,
+                              iconColor: HorizonColors.warningFg,
+                              title: 'Conseiller IA strict avec sources citées',
+                              subtitle: 'Zéro invention, zéro donnée personnelle envoyée',
+                            ),
+                            HorizonGroupedRow(
+                              leadingIcon: Icons.offline_pin_rounded,
+                              iconBg: HorizonColors.successBg,
+                              iconColor: HorizonColors.successFg,
+                              title: 'Fiches filières et écoles consultables hors ligne',
+                              subtitle: 'Accessible même sans connexion Internet',
+                              showDivider: false,
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -171,46 +120,38 @@ class AuthLandingScreen extends StatelessWidget {
                       children: [
                         HorizonPressable(
                           haptic: HorizonHapticKind.light,
-                          onTap: () => context.push('/auth/login'),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 52),
-                            child: SizedBox(
-                              width: double.infinity,
-                              child: ElevatedButton(
-                                onPressed: () => context.push('/auth/login'),
-                                child: const Text('Se connecter'),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        HorizonPressable(
-                          haptic: HorizonHapticKind.selection,
                           onTap: () => context.push('/auth/register'),
                           child: ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 52),
+                            constraints: const BoxConstraints(minHeight: 54),
                             child: SizedBox(
                               width: double.infinity,
                               child: ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: HorizonColors.amberGlow,
-                                  foregroundColor: HorizonColors.textPrimary,
-                                ),
                                 onPressed: () => context.push('/auth/register'),
                                 child: const Text('Créer mon compte élève'),
                               ),
                             ),
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        Center(
-                          child: TextButton(
-                            onPressed: () => context.push('/auth/verify-email'),
-                            style: TextButton.styleFrom(
-                              minimumSize: const Size(48, 48),
-                              foregroundColor: HorizonColors.primary,
+                        const SizedBox(height: 10),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 50),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: TextButton(
+                              style: TextButton.styleFrom(
+                                backgroundColor: HorizonColors.surfaceLow,
+                                foregroundColor: HorizonColors.primary,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                textStyle: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              onPressed: () => context.push('/auth/login'),
+                              child: const Text('J’ai déjà un compte'),
                             ),
-                            child: const Text('J’ai déjà un code d’activation'),
                           ),
                         ),
                       ],
@@ -222,48 +163,6 @@ class AuthLandingScreen extends StatelessWidget {
           },
         ),
       ),
-    );
-  }
-}
-
-class _FeatureLine extends StatelessWidget {
-  const _FeatureLine({
-    required this.icon,
-    required this.iconBg,
-    required this.iconColor,
-    required this.text,
-  });
-
-  final IconData icon;
-  final Color iconBg;
-  final Color iconColor;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 34,
-          height: 34,
-          decoration: BoxDecoration(
-            color: iconBg,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Icon(icon, size: 18, color: iconColor),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            text,
-            style: const TextStyle(
-              color: HorizonColors.textSecondary,
-              fontSize: 13.5,
-              height: 1.35,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

@@ -10,7 +10,7 @@
 
 ## 2. Règles d'Architecture & Design
 - **Stack (`MOB-ADR-001`)** : `flutter_riverpod` (`Notifier`/`NotifierProvider`), `go_router` (`StatefulShellRoute.indexedStack` 5 onglets), `dio` (refresh JWT auto sur `401`), `flutter_secure_storage`, `shared_preferences` (cache JSON `EF-18`).
-- **Design System (`DESIGN_SYSTEM.md`)** : *N'Djamena Horizon* (`#F8FAFC`, `#1E3A8A`, `#F59E0B`) + artisanat Apple HIG (grille 8pt, `HorizonPressable`, `HapticFeedback`, 60fps sans flou lourd, 4 états sur chaque écran).
+- **Design System (`DESIGN_SYSTEM.md`)** : **TchadÉlan v3.0** (`#F6F7FA` Porcelain, `#0B1F44` Midnight Ink, `#F7A51C` Élan Gold, `#E13542` Crimson Spark) + artisanat Apple HIG pur (abandon total de Stitch, `HorizonSegmentedControl`, `HorizonGroupedSection`, `HorizonSimpleMarkdown`, 60fps, 4 états).
 - **Contrat Backend** : `http://127.0.0.1:8000` (ou `--dart-define=API_BASE_URL=...`), erreurs DRF normalisées avec champ `code` via `ApiException.fromDio`.
 
 ## 3. Sécurité & Journalisation Non Négociables

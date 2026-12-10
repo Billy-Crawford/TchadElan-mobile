@@ -188,11 +188,23 @@ class _OrientationTestScreenState extends ConsumerState<OrientationTestScreen> {
               const SizedBox(height: 8),
               ClipRRect(
                 borderRadius: BorderRadius.circular(999),
-                child: LinearProgressIndicator(
-                  value: progress,
-                  minHeight: 7,
-                  backgroundColor: HorizonColors.neutralBorder,
-                  color: HorizonColors.amber,
+                child: Container(
+                  height: 6,
+                  color: HorizonColors.surfaceContainer,
+                  alignment: Alignment.centerLeft,
+                  child: AnimatedFractionallySizedBox(
+                    duration: disableAnim
+                        ? Duration.zero
+                        : const Duration(milliseconds: 220),
+                    curve: Curves.fastOutSlowIn,
+                    widthFactor: progress.clamp(0.0, 1.0),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: HorizonColors.amberGlow,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -370,28 +382,28 @@ class _LikertOptionTile extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 54),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: selected ? HorizonColors.infoBg : HorizonColors.surface,
-          borderRadius: BorderRadius.circular(14),
+          color: selected ? HorizonColors.primaryFixed : HorizonColors.surface,
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: selected ? HorizonColors.primary : HorizonColors.neutralBorder,
+            color: selected ? HorizonColors.primary : HorizonColors.cardBorder,
             width: selected ? 1.8 : 1,
           ),
         ),
         child: Row(
           children: [
             Container(
-              width: 30,
-              height: 30,
+              width: 32,
+              height: 32,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: selected ? HorizonColors.primary : HorizonColors.canvas,
-                borderRadius: BorderRadius.circular(8),
+                color: selected ? HorizonColors.primary : HorizonColors.surfaceLow,
+                borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
                 '$score',
                 style: TextStyle(
-                  color: selected ? Colors.white : HorizonColors.textPrimary,
-                  fontWeight: FontWeight.w700,
+                  color: selected ? HorizonColors.amberGlow : HorizonColors.textPrimary,
+                  fontWeight: FontWeight.w800,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),

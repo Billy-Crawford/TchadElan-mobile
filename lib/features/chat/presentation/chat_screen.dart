@@ -5,6 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/horizon_colors.dart';
 import '../../../core/widgets/horizon_card.dart';
+import '../../../core/widgets/horizon_grouped_list.dart';
+import '../../../core/widgets/horizon_sheet_header.dart';
+import '../../../core/widgets/horizon_simple_markdown.dart';
 import '../data/chat_repository.dart';
 import '../domain/chat_models.dart';
 
@@ -239,25 +242,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFCBD5E1),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Sources certifiées RAG',
-                style: Theme.of(ctx).textTheme.headlineSmall?.copyWith(fontSize: 19),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'Chaque réponse factuelle s’appuie uniquement sur nos fiches vérifiées.',
-                style: TextStyle(color: HorizonColors.textSecondary, fontSize: 13),
+              const HorizonSheetHeader(
+                title: 'Sources certifiées RAG',
+                subtitle: 'Chaque réponse factuelle s’appuie uniquement sur nos fiches vérifiées.',
               ),
               const SizedBox(height: 14),
               for (final cit in citations) ...[
@@ -276,7 +263,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                             child: Text(
                               cit.title,
                               style: const TextStyle(
-                                color: HorizonColors.primaryDeep,
+                                color: HorizonColors.primary,
                                 fontWeight: FontWeight.w700,
                                 fontSize: 14.5,
                               ),
@@ -326,60 +313,87 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Conseiller IA'),
-        actions: [
-          IconButton(
-            key: const Key('chat_new_conversation_button'),
-            tooltip: 'Nouvelle discussion',
-            onPressed: _sending ? null : () => _bootstrapConversation(forceNew: true),
-            icon: const Icon(Icons.edit_square),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          // Live RAG Trust Banner
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
+      backgroundColor: HorizonColors.canvas,
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Slim Apple Chat Top Bar
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+              decoration: const BoxDecoration(
                 color: HorizonColors.surface,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: HorizonColors.cardBorder),
+                border: Border(
+                  bottom: BorderSide(color: HorizonColors.cardBorder, width: 0.8),
+                ),
               ),
               child: Row(
                 children: [
-                  const CircleAvatar(
-                    radius: 4,
-                    backgroundColor: HorizonColors.emeraldBright,
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: HorizonColors.surfaceLow,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Image.asset(
+                      'assets/images/icon_tchadelan.png',
+                      width: 24,
+                      height: 24,
+                      fit: BoxFit.contain,
+                    ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 10),
                   const Expanded(
-                    child: Text(
-                      'RAG strict • Tchad, Afrique & Europe',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: HorizonColors.emeraldDeep,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Conseiller IA',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: HorizonColors.textPrimary,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.3,
+                          ),
+                        ),
+                        Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 3.5,
+                              backgroundColor: HorizonColors.emeraldBright,
+                            ),
+                            SizedBox(width: 5),
+                            Flexible(
+                              child: Text(
+                                'Sources vérifiées • 0 PII',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: HorizonColors.emeraldDeep,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
                   if (_remainingQuota != null) ...[
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 6),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                       decoration: BoxDecoration(
-                        color: HorizonColors.surfaceLow,
+                        color: HorizonColors.primaryFixed,
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
-                        '$_remainingQuota / 20',
+                        '$_remainingQuota/20',
                         style: const TextStyle(
-                          color: HorizonColors.primaryDeep,
+                          color: HorizonColors.primary,
                           fontSize: 11.5,
                           fontWeight: FontWeight.w800,
                           fontFeatures: [FontFeature.tabularFigures()],
@@ -387,228 +401,272 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       ),
                     ),
                   ],
+                  const SizedBox(width: 4),
+                  IconButton(
+                    key: const Key('chat_new_conversation_button'),
+                    tooltip: 'Nouvelle discussion',
+                    onPressed: _sending ? null : () => _bootstrapConversation(forceNew: true),
+                    icon: const Icon(Icons.edit_square, color: HorizonColors.primary),
+                  ),
                 ],
               ),
             ),
-          ),
 
-          // Feed / Loading / Error / Empty
-          Expanded(
-            child: _loading
-                ? const _ChatSkeleton()
-                : _loadError != null
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(20),
-                          child: HorizonCard(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.wifi_off_rounded,
-                                  size: 40,
-                                  color: HorizonColors.errorFg,
-                                ),
-                                const SizedBox(height: 12),
-                                Text(_loadError!, textAlign: TextAlign.center),
-                                const SizedBox(height: 16),
-                                ElevatedButton(
-                                  onPressed: _bootstrapConversation,
-                                  child: const Text('Réessayer'),
-                                ),
-                              ],
+            // Feed / Loading / Error / Empty
+            Expanded(
+              child: _loading
+                  ? const _ChatSkeleton()
+                  : _loadError != null
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: HorizonCard(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.wifi_off_rounded,
+                                    size: 40,
+                                    color: HorizonColors.errorFg,
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Text(_loadError!, textAlign: TextAlign.center),
+                                  const SizedBox(height: 16),
+                                  ElevatedButton(
+                                    onPressed: _bootstrapConversation,
+                                    child: const Text('Réessayer'),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                      )
-                    : ListView(
-                        controller: _scrollCtrl,
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                        children: [
-                          if (_messages.isEmpty) const _AiWelcomeCard(),
-                          for (final msg in _messages) ...[
-                            _MessageBubble(
-                              message: msg,
-                              onOpenCitations: msg.citations.isNotEmpty
-                                  ? () => _openCitationsSheet(msg.citations)
-                                  : null,
-                            ),
-                            const SizedBox(height: 12),
+                        )
+                      : ListView(
+                          controller: _scrollCtrl,
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                          children: [
+                            if (_messages.isEmpty)
+                              _AiWelcomeView(
+                                sending: _sending,
+                                onSelectPrompt: _sendQuestion,
+                              ),
+                            for (final msg in _messages) ...[
+                              _MessageBubble(
+                                message: msg,
+                                onOpenCitations: msg.citations.isNotEmpty
+                                    ? () => _openCitationsSheet(msg.citations)
+                                    : null,
+                              ),
+                              const SizedBox(height: 12),
+                            ],
                           ],
-                        ],
-                      ),
-          ),
+                        ),
+            ),
 
-          if (_sendError != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: HorizonColors.errorBg,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  _sendError!,
-                  style: const TextStyle(
-                    color: HorizonColors.errorFg,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
+            if (_sendError != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                  decoration: BoxDecoration(
+                    color: HorizonColors.errorBg,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    _sendError!,
+                    style: const TextStyle(
+                      color: HorizonColors.errorFg,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
-            ),
 
-          // Quick Suggestion Prompt Chips
-          if (!_loading && _loadError == null)
-            SizedBox(
-              height: 44,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: _quickPrompts.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 8),
-                itemBuilder: (context, idx) {
-                  final prompt = _quickPrompts[idx];
-                  return ActionChip(
-                    backgroundColor: HorizonColors.surfaceLow,
-                    side: const BorderSide(color: HorizonColors.surfaceHigh),
-                    label: Text(
-                      prompt,
-                      style: const TextStyle(
-                        color: HorizonColors.primaryDeep,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
+            // Quick chips row when already chatting
+            if (!_loading && _loadError == null && _messages.isNotEmpty)
+              SizedBox(
+                height: 42,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: _quickPrompts.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 8),
+                  itemBuilder: (context, idx) {
+                    final prompt = _quickPrompts[idx];
+                    return ActionChip(
+                      backgroundColor: HorizonColors.surface,
+                      side: const BorderSide(color: HorizonColors.cardBorder),
+                      label: Text(
+                        prompt,
+                        style: const TextStyle(
+                          color: HorizonColors.primary,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      onPressed: _sending ? null : () => _sendQuestion(prompt),
+                    );
+                  },
+                ),
+              ),
+
+            // Sculpted Composer Pill
+            Container(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+              decoration: const BoxDecoration(
+                color: HorizonColors.surface,
+                border: Border(top: BorderSide(color: HorizonColors.cardBorder, width: 0.8)),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: TextField(
+                      key: const Key('chat_input_field'),
+                      controller: _inputCtrl,
+                      minLines: 1,
+                      maxLines: 3,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (_) => _sendQuestion(),
+                      decoration: InputDecoration(
+                        hintText: 'Pose ta question d’orientation...',
+                        filled: true,
+                        fillColor: HorizonColors.surfaceLow,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(24),
+                          borderSide: BorderSide.none,
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(24),
+                          borderSide: BorderSide.none,
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(24),
+                          borderSide: const BorderSide(
+                            color: HorizonColors.primary,
+                            width: 1.5,
+                          ),
+                        ),
                       ),
                     ),
-                    onPressed: _sending ? null : () => _sendQuestion(prompt),
-                  );
-                },
+                  ),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: ElevatedButton(
+                      key: const Key('chat_send_button'),
+                      style: ElevatedButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        backgroundColor: HorizonColors.primary,
+                        foregroundColor: Colors.white,
+                        shape: const CircleBorder(),
+                      ),
+                      onPressed: _sending || _loadError != null
+                          ? null
+                          : () => _sendQuestion(),
+                      child: _sending
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Icon(Icons.arrow_upward_rounded, size: 22),
+                    ),
+                  ),
+                ],
               ),
             ),
-
-          // Floating Composer Bar
-          Container(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-            decoration: const BoxDecoration(
-              color: HorizonColors.surface,
-              border: Border(top: BorderSide(color: HorizonColors.cardBorder)),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: TextField(
-                    key: const Key('chat_input_field'),
-                    controller: _inputCtrl,
-                    minLines: 1,
-                    maxLines: 3,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: (_) => _sendQuestion(),
-                    decoration: InputDecoration(
-                      hintText: 'Pose ta question d’orientation...',
-                      filled: true,
-                      fillColor: HorizonColors.canvas,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(24),
-                        borderSide: const BorderSide(color: HorizonColors.neutralBorder),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: ElevatedButton(
-                    key: const Key('chat_send_button'),
-                    style: ElevatedButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      backgroundColor: HorizonColors.primaryDeep,
-                      foregroundColor: Colors.white,
-                      shape: const CircleBorder(),
-                    ),
-                    onPressed: _sending || _loadError != null
-                        ? null
-                        : () => _sendQuestion(),
-                    child: _sending
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Icon(Icons.arrow_upward_rounded, size: 22),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-class _AiWelcomeCard extends StatelessWidget {
-  const _AiWelcomeCard();
+class _AiWelcomeView extends StatelessWidget {
+  const _AiWelcomeView({
+    required this.sending,
+    required this.onSelectPrompt,
+  });
+
+  final bool sending;
+  final ValueChanged<String> onSelectPrompt;
 
   @override
   Widget build(BuildContext context) {
-    return HorizonCard(
-      tonal: true,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 10),
+        Center(
+          child: Container(
+            padding: const EdgeInsets.all(10),
+            decoration: ShapeDecoration(
               color: HorizonColors.surface,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: HorizonColors.cardBorder),
+              shape: ContinuousRectangleBorder(
+                borderRadius: BorderRadius.circular(32),
+                side: const BorderSide(color: HorizonColors.cardBorder),
+              ),
             ),
             child: Image.asset(
               'assets/images/icon_tchadelan.png',
-              width: 30,
-              height: 30,
+              width: 44,
+              height: 44,
               fit: BoxFit.contain,
             ),
           ),
-          const SizedBox(width: 12),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Salam ! Je suis ton Conseiller TchadElan.',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: HorizonColors.textPrimary,
-                    fontSize: 14.5,
-                  ),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  'Pose-moi une question sur une filière, un métier ou un établissement. '
-                  'Si une info manque dans nos fiches vérifiées, je ne l’inventerai jamais.',
-                  style: TextStyle(
-                    color: HorizonColors.textSecondary,
-                    fontSize: 13.5,
-                    height: 1.45,
-                  ),
-                ),
-              ],
-            ),
+        ),
+        const SizedBox(height: 14),
+        const Text(
+          'Salam ! Comment puis-je t’aider ?',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: HorizonColors.textPrimary,
+            fontSize: 19,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.35,
           ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Je réponds uniquement à partir de nos fiches vérifiées pour le Tchad, '
+          'l’Afrique et l’Europe — sans jamais inventer.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: HorizonColors.textSecondary,
+            fontSize: 13.5,
+            height: 1.45,
+          ),
+        ),
+        const SizedBox(height: 18),
+        HorizonGroupedSection(
+          title: 'Questions fréquentes',
+          children: [
+            for (var i = 0; i < _quickPrompts.length; i++)
+              HorizonGroupedRow(
+                leadingIcon: Icons.chat_bubble_outline_rounded,
+                iconBg: HorizonColors.primaryFixed,
+                iconColor: HorizonColors.primary,
+                title: _quickPrompts[i],
+                showChevron: true,
+                showDivider: i < _quickPrompts.length - 1,
+                onTap: sending ? null : () => onSelectPrompt(_quickPrompts[i]),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -664,7 +722,7 @@ class _MessageBubble extends StatelessWidget {
         border: Border.all(color: HorizonColors.cardBorder),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x0A1E3A8A),
+            color: Color(0x080B1F44),
             blurRadius: 12,
             offset: Offset(0, 4),
           ),
@@ -709,18 +767,21 @@ class _MessageBubble extends StatelessWidget {
               ),
             ),
           ],
-          Text(
-            message.content.isEmpty && message.isStreaming
-                ? 'Recherche dans les fiches vérifiées...'
-                : message.content,
-            style: TextStyle(
-              color: message.content.isEmpty && message.isStreaming
-                  ? HorizonColors.textMuted
-                  : HorizonColors.textPrimary,
+          if (message.content.isEmpty && message.isStreaming)
+            const Text(
+              'Recherche dans les fiches vérifiées...',
+              style: TextStyle(
+                color: HorizonColors.textMuted,
+                fontSize: 14,
+                height: 1.48,
+              ),
+            )
+          else
+            HorizonSimpleMarkdown(
+              data: message.content,
+              textColor: HorizonColors.textPrimary,
               fontSize: 14.5,
-              height: 1.48,
             ),
-          ),
           if (onOpenCitations != null) ...[
             const SizedBox(height: 12),
             InkWell(
@@ -730,7 +791,7 @@ class _MessageBubble extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
-                  color: HorizonColors.surfaceHigh,
+                  color: HorizonColors.primaryFixed,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
@@ -738,7 +799,7 @@ class _MessageBubble extends StatelessWidget {
                     const Icon(
                       Icons.verified_rounded,
                       size: 18,
-                      color: HorizonColors.primaryDeep,
+                      color: HorizonColors.primary,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -748,7 +809,7 @@ class _MessageBubble extends StatelessWidget {
                           Text(
                             'Sources certifiées RAG (${message.citations.length})',
                             style: const TextStyle(
-                              color: HorizonColors.primaryDeep,
+                              color: HorizonColors.primary,
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
                             ),
@@ -768,7 +829,7 @@ class _MessageBubble extends StatelessWidget {
                     const Icon(
                       Icons.arrow_forward_rounded,
                       size: 16,
-                      color: HorizonColors.primaryDeep,
+                      color: HorizonColors.primary,
                     ),
                   ],
                 ),

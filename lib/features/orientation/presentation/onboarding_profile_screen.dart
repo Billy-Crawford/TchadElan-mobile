@@ -214,7 +214,7 @@ class _OnboardingProfileScreenState extends ConsumerState<OnboardingProfileScree
                       const Align(
                         alignment: Alignment.centerLeft,
                         child: HorizonStatusBadge(
-                          label: 'Étape 1 / 2 • Profil sans PII pour l’IA',
+                          label: 'Étape 1 sur 2 • Sans PII pour l’IA',
                           kind: HorizonStatusKind.validated,
                         ),
                       ),
@@ -439,19 +439,25 @@ class _ChoiceChipButton extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 44),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: selected ? HorizonColors.primary : HorizonColors.canvas,
+          color: selected ? HorizonColors.primary : HorizonColors.surfaceLow,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: selected ? HorizonColors.primary : HorizonColors.neutralBorder,
-          ),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? Colors.white : HorizonColors.textPrimary,
-            fontSize: 13.5,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (selected) ...[
+              const Icon(Icons.check_rounded, size: 15, color: HorizonColors.amberGlow),
+              const SizedBox(width: 5),
+            ],
+            Text(
+              label,
+              style: TextStyle(
+                color: selected ? Colors.white : HorizonColors.textPrimary,
+                fontSize: 13.5,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+              ),
+            ),
+          ],
         ),
       ),
     );

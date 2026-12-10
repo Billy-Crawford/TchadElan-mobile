@@ -165,6 +165,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // 1. Landing -> Créer un compte
+    await tester.ensureVisible(find.text('Créer mon compte élève'));
     await tester.tap(find.text('Créer mon compte élève'));
     await tester.pumpAndSettle();
 

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'horizon_colors.dart';
 
-/// Thème Material 3 N'Djamena Horizon 2.0 (typographie éditoriale + zéro dépendance réseau).
+/// Thème Material 3 TchadÉlan v3.0 — Artisanat Apple HIG (zéro dépendance réseau).
 ThemeData buildHorizonTheme() {
   const colorScheme = ColorScheme(
     brightness: Brightness.light,
@@ -21,17 +21,17 @@ ThemeData buildHorizonTheme() {
   const textTheme = TextTheme(
     headlineSmall: TextStyle(
       color: HorizonColors.textPrimary,
-      fontSize: 23,
+      fontSize: 25,
       fontWeight: FontWeight.w800,
-      letterSpacing: -0.4,
-      height: 1.22,
+      letterSpacing: -0.65,
+      height: 1.18,
     ),
     titleMedium: TextStyle(
       color: HorizonColors.textPrimary,
       fontSize: 16.5,
       fontWeight: FontWeight.w700,
-      letterSpacing: -0.2,
-      height: 1.32,
+      letterSpacing: -0.25,
+      height: 1.3,
     ),
     bodyLarge: TextStyle(
       color: HorizonColors.textPrimary,
@@ -48,7 +48,7 @@ ThemeData buildHorizonTheme() {
     labelMedium: TextStyle(
       color: HorizonColors.textSecondary,
       fontSize: 12,
-      fontWeight: FontWeight.w600,
+      fontWeight: FontWeight.w700,
       letterSpacing: 0.2,
     ),
   );
@@ -57,7 +57,7 @@ ThemeData buildHorizonTheme() {
     useMaterial3: true,
     colorScheme: colorScheme,
     scaffoldBackgroundColor: HorizonColors.canvas,
-    dividerColor: HorizonColors.neutralBorder,
+    dividerColor: HorizonColors.cardBorder,
     textTheme: textTheme,
     appBarTheme: const AppBarTheme(
       backgroundColor: HorizonColors.canvas,
@@ -69,7 +69,7 @@ ThemeData buildHorizonTheme() {
         color: HorizonColors.textPrimary,
         fontSize: 19,
         fontWeight: FontWeight.w700,
-        letterSpacing: -0.3,
+        letterSpacing: -0.35,
       ),
     ),
     cardTheme: CardThemeData(
@@ -85,55 +85,65 @@ ThemeData buildHorizonTheme() {
       style: ElevatedButton.styleFrom(
         backgroundColor: HorizonColors.primary,
         foregroundColor: Colors.white,
-        minimumSize: const Size(48, 50),
+        minimumSize: const Size(48, 52),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         elevation: 0,
+        shadowColor: Colors.transparent,
         textStyle: const TextStyle(
           fontSize: 15,
           fontWeight: FontWeight.w700,
-          letterSpacing: -0.1,
+          letterSpacing: -0.15,
         ),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
         ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: HorizonColors.primary,
-        minimumSize: const Size(48, 48),
+        minimumSize: const Size(48, 50),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        side: const BorderSide(color: HorizonColors.neutralBorder, width: 1.3),
+        side: const BorderSide(color: HorizonColors.neutralBorder, width: 1.2),
         textStyle: const TextStyle(
           fontSize: 14.5,
           fontWeight: FontWeight.w700,
+          letterSpacing: -0.1,
         ),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
         ),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: HorizonColors.canvas,
-      constraints: const BoxConstraints(minHeight: 48),
+      fillColor: HorizonColors.surfaceLow,
+      constraints: const BoxConstraints(minHeight: 50),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       hintStyle: const TextStyle(color: HorizonColors.textMuted),
+      labelStyle: const TextStyle(
+        color: HorizonColors.textSecondary,
+        fontWeight: FontWeight.w500,
+      ),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide.none,
+      ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: HorizonColors.neutralBorder, width: 1),
+        borderSide: BorderSide.none,
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: HorizonColors.focusBlue, width: 2),
+        borderSide: const BorderSide(color: HorizonColors.primary, width: 1.6),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: HorizonColors.errorFg, width: 1.5),
+        borderSide: const BorderSide(color: HorizonColors.errorFg, width: 1.4),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: HorizonColors.errorFg, width: 2),
+        borderSide: const BorderSide(color: HorizonColors.errorFg, width: 1.8),
       ),
     ),
   );

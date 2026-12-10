@@ -7,6 +7,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/theme/horizon_colors.dart';
 import '../../../core/widgets/horizon_card.dart';
 import '../../../core/widgets/horizon_pressable.dart';
+import '../../../core/widgets/horizon_sheet_header.dart';
 import '../data/auth_repository.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
@@ -70,22 +71,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFCBD5E1),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                ),
+              const HorizonSheetHeader(
+                title: 'Engagement TchadElan & CGU',
+                subtitle: 'Protection des élèves et transparence totale',
               ),
-              const SizedBox(height: 16),
-              Text(
-                'Engagement TchadElan & CGU',
-                style: Theme.of(ctx).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               const Text(
                 '1. Service 100 % gratuit et neutre : aucune école ne paie pour influencer '
                 'ton classement d’orientation.\n'

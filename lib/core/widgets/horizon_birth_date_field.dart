@@ -98,11 +98,11 @@ class HorizonBirthDateField extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: HorizonColors.surface,
+            color: HorizonColors.surfaceLow,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: parsed == null ? HorizonColors.amber : HorizonColors.neutralBorder,
-            ),
+            border: parsed == null
+                ? Border.all(color: HorizonColors.amber, width: 1.2)
+                : null,
           ),
           child: Row(
             children: [

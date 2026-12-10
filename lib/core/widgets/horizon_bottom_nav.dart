@@ -43,7 +43,7 @@ const horizonNavItems = <HorizonNavItem>[
   ),
 ];
 
-/// Barre de navigation mobile 5 onglets (pillule tonale + point ambre actif).
+/// Barre de navigation Apple-crafted 5 onglets (Midnight Ink actif + étincelle Élan Gold).
 class HorizonBottomNav extends StatelessWidget {
   const HorizonBottomNav({
     super.key,
@@ -60,20 +60,13 @@ class HorizonBottomNav extends StatelessWidget {
       decoration: const BoxDecoration(
         color: HorizonColors.surface,
         border: Border(
-          top: BorderSide(color: HorizonColors.cardBorder, width: 1),
+          top: BorderSide(color: HorizonColors.cardBorder, width: 0.8),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x120B1C30),
-            blurRadius: 16,
-            offset: Offset(0, -4),
-          ),
-        ],
       ),
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 68,
+          height: 66,
           child: Row(
             children: [
               for (var i = 0; i < horizonNavItems.length; i++)
@@ -105,7 +98,7 @@ class _NavTabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isActive ? HorizonColors.primaryDeep : HorizonColors.textMuted;
+    final color = isActive ? HorizonColors.primary : HorizonColors.textMuted;
     final disableAnim = MediaQuery.disableAnimationsOf(context);
 
     return Expanded(
@@ -126,13 +119,13 @@ class _NavTabButton extends StatelessWidget {
                 curve: Curves.easeOutCubic,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                 decoration: BoxDecoration(
-                  color: isActive ? HorizonColors.surfaceLow : Colors.transparent,
+                  color: isActive ? HorizonColors.primaryFixed : Colors.transparent,
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Icon(
                   isActive ? item.activeIcon : item.icon,
                   color: color,
-                  size: 21,
+                  size: 22,
                 ),
               ),
               const SizedBox(height: 2),
@@ -143,7 +136,7 @@ class _NavTabButton extends StatelessWidget {
                     : const Duration(milliseconds: 180),
                 curve: Curves.easeOutCubic,
                 width: isActive ? 6 : 0,
-                height: 4,
+                height: 3.5,
                 decoration: BoxDecoration(
                   color: isActive ? HorizonColors.amberGlow : Colors.transparent,
                   borderRadius: BorderRadius.circular(999),
@@ -157,6 +150,7 @@ class _NavTabButton extends StatelessWidget {
                 style: TextStyle(
                   color: color,
                   fontSize: 10.5,
+                  letterSpacing: -0.1,
                   fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),

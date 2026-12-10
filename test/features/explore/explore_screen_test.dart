@@ -132,11 +132,10 @@ void main() {
     expect(find.text('Génie Civil & BTP'), findsOneWidget);
     await tester.tap(find.text('Génie Civil & BTP'));
     await tester.pumpAndSettle();
-    expect(find.text('Conducteur de travaux, Ingénieur BTP', findRichText: false),
-        findsNothing);
+    expect(find.text('TCHAD'), findsOneWidget);
     expect(find.textContaining('Conducteur de travaux'), findsOneWidget);
 
-    Navigator.of(tester.element(find.text('Conditions d’accès'))).pop();
+    Navigator.of(tester.element(find.text('CONDITIONS D’ACCÈS'))).pop();
     await tester.pumpAndSettle();
 
     // 2. Onglets Métiers & Écoles neutres

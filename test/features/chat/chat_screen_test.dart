@@ -118,7 +118,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Salam ! Je suis ton Conseiller TchadElan'), findsOneWidget);
+    expect(find.textContaining('Salam ! Comment puis-je t’aider ?'), findsOneWidget);
 
     // 1. Question -> stream SSE + citation cliquable
     await tester.enterText(
@@ -129,7 +129,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Ingénieur BTP au Tchad.'), findsOneWidget);
-    expect(find.text('19 / 20'), findsOneWidget);
+    expect(find.text('19/20'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('chat_citations_button_msg-1')));
     await tester.pumpAndSettle();
