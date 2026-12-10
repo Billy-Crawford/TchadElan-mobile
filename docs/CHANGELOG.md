@@ -33,3 +33,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Cha
 
 ### Fixed — 2026-12-09 (`MOB-ERR-002` — Négociation `Accept` SSE sur `/ask-stream/`)
 - Mise à jour de l'en-tête `Accept` vers `text/event-stream, application/json` dans `ChatRepository.askStream()` en complément du correctif backend `ERR-003` (`EventStreamRenderer`).
+
+### Added — 2026-12-09 (Jalons M5/M6/M7 — `V1-MOB-05`, `V1-MOB-06`, `V1-MOB-07` : Mobile V1 100 %)
+- **`V1-MOB-05` (Débouchés & Hors-ligne `EF-18`)** : `ExploreRepository` + `ExploreScreen` (onglets Filières / Métiers / Écoles neutres, recherche, filtres zones, fiches modales et repli cache local `EF-18` avec bandeau hors-ligne).
+- **`V1-MOB-06` (Dossiers, Mineurs `EF-16` & Guides `EF-17`)** : `DossiersRepository` + `DossiersScreen` (suivi des demandes, confirmation d'inscription, feuille de création avec consentement élève + accord parental e-mail obligatoire pour mineur, lecteur de guides hors-ligne).
+- **`V1-MOB-07` (Profil évolutif & `EF-15`)** : `ProfileRepository` + `ProfileScreen` (carte identité, édition complète en bottom sheet, historique RIASEC cliquable, snapshots annuels `EF-15`, déconnexion sécurisée).
+- Validation complète : `flutter analyze` (`No issues found!`) et `flutter test` (`27 passed`) incluant QA `360×640` à `textScaler 1.3x`.

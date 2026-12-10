@@ -1,6 +1,8 @@
 /// Modèles de profil académique (EF-10) et test RIASEC (EF-11).
 class StudentProfileData {
   const StudentProfileData({
+    this.birthDate,
+    this.schoolYear = '',
     this.gradeLevel = '',
     this.series = '',
     this.city = '',
@@ -10,6 +12,9 @@ class StudentProfileData {
     this.strongSubjects = const <String>[],
     this.completionPercentage = 0,
     this.isMinor,
+    this.parentName = '',
+    this.parentEmail = '',
+    this.parentPhoneE164 = '',
   });
 
   factory StudentProfileData.fromJson(Map<String, dynamic> json) {
@@ -20,6 +25,8 @@ class StudentProfileData {
     final budgetRaw = json['budget_max_fcfa'];
 
     return StudentProfileData(
+      birthDate: json['birth_date']?.toString(),
+      schoolYear: json['school_year']?.toString() ?? '',
       gradeLevel: json['grade_level']?.toString() ?? '',
       series: json['series']?.toString() ?? '',
       city: json['city']?.toString() ?? '',
@@ -29,9 +36,14 @@ class StudentProfileData {
       strongSubjects: subjects,
       completionPercentage: (json['completion_percentage'] as num?)?.toInt() ?? 0,
       isMinor: json['is_minor'] is bool ? json['is_minor'] as bool : null,
+      parentName: json['parent_name']?.toString() ?? '',
+      parentEmail: json['parent_email']?.toString() ?? '',
+      parentPhoneE164: json['parent_phone_e164']?.toString() ?? '',
     );
   }
 
+  final String? birthDate;
+  final String schoolYear;
   final String gradeLevel;
   final String series;
   final String city;
@@ -41,6 +53,9 @@ class StudentProfileData {
   final List<String> strongSubjects;
   final int completionPercentage;
   final bool? isMinor;
+  final String parentName;
+  final String parentEmail;
+  final String parentPhoneE164;
 }
 
 class OrientationQuestion {

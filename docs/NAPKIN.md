@@ -20,5 +20,5 @@
 4. **Git** : proposer les commandes `git commit`/`git push`, ne jamais les exécuter automatiquement.
 
 ## 4. État actuel & Prochaine étape
-- **`V1-MOB-01` → `V1-MOB-04` terminés (4 / 7)** : Socle + Design 2.0, Auth (avec switch *Rester connecté*), Onboarding & RIASEC 18q, Dashboard Élève réel, Chat IA SSE en temps réel.
-- **Prochaine étape** : **`V1-MOB-05` + `V1-MOB-06` + `V1-MOB-07`** (onglets *Débouchés* + cache `EF-18`, *Dossiers* & consentement parental `EF-16`, et *Profil* évolutif complet).
+- **Mobile V1 terminé à 100 % (`7 / 7`)** : Socle + Design 2.0, Auth (*Rester connecté*), Onboarding & RIASEC, Dashboard réel, Chat IA SSE, Débouchés (`EF-18`), Dossiers (`EF-16`/`EF-17`), Profil évolutif (`EF-15`) — `27` tests verts dont `360×640 (1.3x)`.
+- **Prochaine étape** : Validation physique complète sur Samsung Galaxy Note 9 puis démarrage du **Web Next.js (`web/`, `V1-WEB-01`)**.

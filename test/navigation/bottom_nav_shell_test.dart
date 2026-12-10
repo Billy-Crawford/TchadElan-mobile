@@ -49,6 +49,14 @@ class _ShellMockAdapter implements HttpClientAdapter {
       ];
     } else if (options.path == '/api/v1/chat/conversations/conv-1/messages/') {
       body = <dynamic>[];
+    } else if (options.path == '/api/v1/me/profile/snapshots/') {
+      body = {'results': <dynamic>[]};
+    } else if (options.path == '/api/v1/public/programs/') {
+      body = {'results': <dynamic>[]};
+    } else if (options.path == '/api/v1/contacts/') {
+      body = {'results': <dynamic>[]};
+    } else if (options.path == '/api/v1/guides/') {
+      body = {'results': <dynamic>[]};
     } else if (options.path == '/api/v1/auth/logout/') {
       body = {'detail': 'ok'};
     } else {
@@ -134,7 +142,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Mon Profil'), findsOneWidget);
 
-    await tester.tap(find.text('Se déconnecter'));
+    await tester.dragUntilVisible(
+      find.byKey(const Key('profile_sign_out_button')),
+      find.byType(ListView).last,
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profile_sign_out_button')));
     await tester.pumpAndSettle();
     expect(find.textContaining('100 % gratuit'), findsOneWidget);
   });
