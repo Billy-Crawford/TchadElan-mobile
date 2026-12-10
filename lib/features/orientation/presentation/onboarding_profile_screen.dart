@@ -373,22 +373,18 @@ class _OnboardingProfileScreenState extends ConsumerState<OnboardingProfileScree
                         decoration: const BoxDecoration(
                           color: HorizonColors.surface,
                           border: Border(
-                            top: BorderSide(color: HorizonColors.neutralBorder),
+                            top: BorderSide(color: HorizonColors.cardBorder, width: 0.5),
                           ),
                         ),
                         child: HorizonPressable(
                           haptic: HorizonHapticKind.light,
                           onTap: _saving ? null : _saveAndContinue,
                           child: ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 52),
+                            constraints: const BoxConstraints(minHeight: 50),
                             child: SizedBox(
                               width: double.infinity,
                               child: ElevatedButton(
                                 key: const Key('onboarding_submit_button'),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: HorizonColors.amber,
-                                  foregroundColor: HorizonColors.textPrimary,
-                                ),
                                 onPressed: _saving ? null : _saveAndContinue,
                                 child: _saving
                                     ? const SizedBox(
@@ -396,7 +392,7 @@ class _OnboardingProfileScreenState extends ConsumerState<OnboardingProfileScree
                                         height: 20,
                                         child: CircularProgressIndicator(
                                           strokeWidth: 2.2,
-                                          color: HorizonColors.textPrimary,
+                                          color: Colors.white,
                                         ),
                                       )
                                     : const Text('Enregistrer et lancer le test'),
@@ -440,24 +436,15 @@ class _ChoiceChipButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
           color: selected ? HorizonColors.primary : HorizonColors.surfaceLow,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(10),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (selected) ...[
-              const Icon(Icons.check_rounded, size: 15, color: HorizonColors.amberGlow),
-              const SizedBox(width: 5),
-            ],
-            Text(
-              label,
-              style: TextStyle(
-                color: selected ? Colors.white : HorizonColors.textPrimary,
-                fontSize: 13.5,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-              ),
-            ),
-          ],
+        child: Text(
+          label,
+          style: TextStyle(
+            color: selected ? Colors.white : HorizonColors.textPrimary,
+            fontSize: 13.5,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+          ),
         ),
       ),
     );

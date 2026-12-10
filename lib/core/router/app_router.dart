@@ -166,16 +166,16 @@ class _SplashScreen extends StatelessWidget {
           children: [
             Image.asset(
               'assets/images/logo_tchadelan.png',
-              height: 112,
+              height: 88,
               fit: BoxFit.contain,
             ),
-            const SizedBox(height: 28),
+            const SizedBox(height: 24),
             SizedBox(
-              width: 116,
+              width: 96,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(999),
                 child: const LinearProgressIndicator(
-                  minHeight: 3.5,
+                  minHeight: 2.5,
                   backgroundColor: HorizonColors.surfaceLow,
                   color: HorizonColors.primary,
                 ),

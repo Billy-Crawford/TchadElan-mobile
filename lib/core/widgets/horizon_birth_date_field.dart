@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -41,7 +42,7 @@ bool? computeIsMinorFromIso(String? iso) {
   return age < 18;
 }
 
-/// Sélecteur de date de naissance style Apple HIG avec aperçu d'âge et statut mineur/majeur.
+/// Sélecteur de date de naissance sobre iOS avec calcul d'âge tabulaire.
 class HorizonBirthDateField extends StatelessWidget {
   const HorizonBirthDateField({
     super.key,
@@ -92,24 +93,21 @@ class HorizonBirthDateField extends StatelessWidget {
 
     return InkWell(
       onTap: () => _pickDate(context),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(10),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 54),
+        constraints: const BoxConstraints(minHeight: 52),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             color: HorizonColors.surfaceLow,
-            borderRadius: BorderRadius.circular(14),
-            border: parsed == null
-                ? Border.all(color: HorizonColors.amber, width: 1.2)
-                : null,
+            borderRadius: BorderRadius.circular(10),
           ),
           child: Row(
             children: [
-              Icon(
-                Icons.cake_outlined,
-                size: 20,
-                color: parsed == null ? HorizonColors.warningFg : HorizonColors.primary,
+              const Icon(
+                CupertinoIcons.calendar,
+                size: 19,
+                color: HorizonColors.primary,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -120,9 +118,9 @@ class HorizonBirthDateField extends StatelessWidget {
                     Text(
                       label,
                       style: const TextStyle(
-                        color: HorizonColors.textMuted,
+                        color: HorizonColors.textSecondary,
                         fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -133,7 +131,7 @@ class HorizonBirthDateField extends StatelessWidget {
                             ? HorizonColors.textSecondary
                             : HorizonColors.textPrimary,
                         fontSize: 14,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
@@ -142,9 +140,9 @@ class HorizonBirthDateField extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               const Icon(
-                Icons.calendar_today_rounded,
-                size: 18,
-                color: HorizonColors.primary,
+                CupertinoIcons.chevron_right,
+                size: 16,
+                color: Color(0xFFC7C7CC),
               ),
             ],
           ),

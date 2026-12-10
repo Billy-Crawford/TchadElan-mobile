@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,10 +7,9 @@ import 'package:go_router/go_router.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/horizon_colors.dart';
 import '../../../core/widgets/horizon_card.dart';
-import '../../../core/widgets/horizon_pressable.dart';
+import '../../../core/widgets/horizon_grouped_list.dart';
 import '../../../core/widgets/horizon_segmented_control.dart';
 import '../../../core/widgets/horizon_sheet_header.dart';
-import '../../../core/widgets/horizon_status_badge.dart';
 import '../data/explore_repository.dart';
 import '../domain/explore_models.dart';
 
@@ -117,41 +117,32 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             style: Theme.of(context).textTheme.bodyLarge,
           ),
           if (res.data.admissionRequirements.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            const _DetailSectionBlock(
-              title: 'Conditions d’accès',
-              body: null,
-            ),
+            const SizedBox(height: 16),
+            const _DetailLabel('CONDITIONS D’ACCÈS'),
+            const SizedBox(height: 4),
             Text(
               res.data.admissionRequirements,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           ],
           if (res.data.outletsByZone.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            const _DetailSectionBlock(
-              title: 'Débouchés par zone',
-              body: null,
-            ),
+            const SizedBox(height: 16),
+            const _DetailLabel('DÉBOUCHÉS PAR ZONE'),
+            const SizedBox(height: 6),
             for (final entry in res.data.outletsByZone.entries)
               Padding(
-                padding: const EdgeInsets.only(bottom: 5),
+                padding: const EdgeInsets.only(bottom: 6),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                      margin: const EdgeInsets.only(top: 1, right: 8),
-                      decoration: BoxDecoration(
-                        color: HorizonColors.primaryFixed,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
+                    SizedBox(
+                      width: 64,
                       child: Text(
                         entry.key.toUpperCase(),
                         style: const TextStyle(
                           color: HorizonColors.primary,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
@@ -194,34 +185,18 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             style: Theme.of(context).textTheme.bodyLarge,
           ),
           if (res.data.requiredSkills.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            const _DetailSectionBlock(title: 'Compétences clés', body: null),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final skill in res.data.requiredSkills)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: HorizonColors.surfaceLow,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      skill,
-                      style: const TextStyle(
-                        color: HorizonColors.textPrimary,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-              ],
+            const SizedBox(height: 16),
+            const _DetailLabel('COMPÉTENCES CLÉS'),
+            const SizedBox(height: 4),
+            Text(
+              res.data.requiredSkills.join(' · '),
+              style: Theme.of(context).textTheme.bodyMedium,
             ),
           ],
           if (res.data.evolutionProspects.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            const _DetailSectionBlock(title: 'Perspectives d’évolution', body: null),
+            const SizedBox(height: 16),
+            const _DetailLabel('PERSPECTIVES D’ÉVOLUTION'),
+            const SizedBox(height: 4),
             Text(
               res.data.evolutionProspects,
               style: Theme.of(context).textTheme.bodyMedium,
@@ -258,8 +233,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             style: Theme.of(context).textTheme.bodyLarge,
           ),
           if (res.data.admissionDeadlines.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            const _DetailSectionBlock(title: 'Calendrier d’admission', body: null),
+            const SizedBox(height: 16),
+            const _DetailLabel('CALENDRIER D’ADMISSION'),
+            const SizedBox(height: 4),
             Text(
               res.data.admissionDeadlines,
               style: Theme.of(context).textTheme.bodyMedium,
@@ -291,7 +267,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       isScrollControlled: true,
       backgroundColor: HorizonColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) => SafeArea(
         child: DraggableScrollableSheet(
@@ -307,26 +283,24 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 title: title,
                 subtitle: subtitle.isNotEmpty ? subtitle : null,
               ),
-              const SizedBox(height: 10),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: fromCache
-                    ? const HorizonStatusBadge(
-                        label: 'Enregistrée hors-ligne EF-18',
-                        kind: HorizonStatusKind.validated,
-                      )
-                    : HorizonStatusBadge(
-                        label: verifiedAt != null && verifiedAt.length >= 10
-                            ? 'Vérifiée le ${verifiedAt.substring(0, 10)}'
-                            : 'Fiche vérifiée',
-                        kind: HorizonStatusKind.eligible,
-                      ),
+              const SizedBox(height: 6),
+              Text(
+                fromCache
+                    ? 'Enregistrée hors-ligne EF-18'
+                    : (verifiedAt != null && verifiedAt.length >= 10
+                        ? 'Fiche vérifiée le ${verifiedAt.substring(0, 10)}'
+                        : 'Fiche vérifiée'),
+                style: const TextStyle(
+                  color: HorizonColors.textSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
               const SizedBox(height: 14),
               ...bodyChildren,
               const SizedBox(height: 22),
               ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 52),
+                constraints: const BoxConstraints(minHeight: 50),
                 child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
@@ -345,6 +319,16 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     );
   }
 
+  String _programSubtitle(ProgramSummary program) {
+    final meta = <String>[
+      if (program.compatibleSeries.isNotEmpty)
+        'Séries ${program.compatibleSeries.join("/")}',
+      if (program.costMinFcfa != null) 'Dès ${program.costMinFcfa} FCFA/an',
+    ].join(' · ');
+    if (meta.isEmpty) return program.summary;
+    return '${program.summary}\n$meta';
+  }
+
   @override
   Widget build(BuildContext context) {
     final count = switch (_tab) {
@@ -359,41 +343,34 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Editorial Apple Header
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
                 children: [
                   Expanded(
                     child: Text(
                       'Débouchés & Fiches',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 24),
+                      style: Theme.of(context).textTheme.headlineSmall,
                     ),
                   ),
                   if (!_loading && count > 0)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: HorizonColors.surfaceLow,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        '$count',
-                        style: const TextStyle(
-                          color: HorizonColors.primary,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w800,
-                          fontFeatures: [FontFeature.tabularFigures()],
-                        ),
+                    Text(
+                      '$count',
+                      style: const TextStyle(
+                        color: HorizonColors.textSecondary,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        fontFeatures: [FontFeature.tabularFigures()],
                       ),
                     ),
                 ],
               ),
             ),
 
-            // Segmented Switcher
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
               child: HorizonSegmentedControl<_ExploreTab>(
@@ -422,7 +399,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               ),
             ),
 
-            // Search + Zone Filters
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: TextField(
@@ -431,12 +407,21 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 textInputAction: TextInputAction.search,
                 onSubmitted: (_) => _loadCurrentTab(),
                 decoration: InputDecoration(
-                  hintText: 'Rechercher une filière, un métier, une école...',
-                  prefixIcon: const Icon(Icons.search_rounded, color: HorizonColors.textMuted),
+                  hintText: 'Rechercher...',
+                  fillColor: HorizonColors.surfaceLow,
+                  prefixIcon: const Icon(
+                    CupertinoIcons.search,
+                    size: 18,
+                    color: HorizonColors.textMuted,
+                  ),
                   suffixIcon: IconButton(
                     tooltip: 'Chercher',
                     onPressed: _loadCurrentTab,
-                    icon: const Icon(Icons.arrow_forward_rounded, color: HorizonColors.primary),
+                    icon: const Icon(
+                      CupertinoIcons.arrow_right_circle_fill,
+                      size: 20,
+                      color: HorizonColors.primary,
+                    ),
                   ),
                 ),
               ),
@@ -445,39 +430,35 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             if (_tab != _ExploreTab.careers) ...[
               const SizedBox(height: 10),
               SizedBox(
-                height: 38,
+                height: 36,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   itemCount: _zones.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 8),
+                  separatorBuilder: (_, _) => const SizedBox(width: 6),
                   itemBuilder: (_, idx) {
                     final (code, label) = _zones[idx];
                     final active = _zone == code;
                     return InkWell(
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(8),
                       onTap: () {
                         HapticFeedback.selectionClick();
                         setState(() => _zone = code);
                         _loadCurrentTab();
                       },
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        curve: Curves.easeOutCubic,
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      child: Container(
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
                         decoration: BoxDecoration(
-                          color: active ? HorizonColors.primary : HorizonColors.surface,
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: active ? HorizonColors.primary : HorizonColors.cardBorder,
-                          ),
+                          color: active ? HorizonColors.primary : Colors.transparent,
+                          borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           label,
                           style: TextStyle(
                             color: active ? Colors.white : HorizonColors.textSecondary,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                            fontWeight: active ? FontWeight.w600 : FontWeight.w500,
                           ),
                         ),
                       ),
@@ -488,22 +469,14 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             ],
 
             if (_fromCache)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: HorizonColors.warningBg,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Text(
-                    'Mode hors-ligne • Fiches en cache local (EF-18)',
-                    style: TextStyle(
-                      color: HorizonColors.warningFg,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                    ),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 10, 16, 0),
+                child: Text(
+                  'Mode hors-ligne · Fiches en cache local (EF-18)',
+                  style: TextStyle(
+                    color: HorizonColors.warningFg,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -523,13 +496,13 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         children: [
           for (var i = 0; i < 3; i++) ...[
             Container(
-              height: 112,
+              height: 82,
               decoration: BoxDecoration(
                 color: HorizonColors.surface,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
           ],
         ],
       );
@@ -543,7 +516,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.wifi_off_rounded, size: 40, color: HorizonColors.errorFg),
+                const Icon(CupertinoIcons.wifi_slash, size: 36, color: HorizonColors.errorFg),
                 const SizedBox(height: 12),
                 Text(_error!, textAlign: TextAlign.center),
                 const SizedBox(height: 16),
@@ -569,16 +542,13 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: HorizonCard(
-            tonal: true,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.search_off_rounded, size: 38, color: HorizonColors.primary),
-                const SizedBox(height: 10),
                 const Text(
                   'Aucune fiche ne correspond à ce filtre.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                  style: TextStyle(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton(
@@ -601,202 +571,58 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       onRefresh: _loadCurrentTab,
       child: ListView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: const EdgeInsets.fromLTRB(16, 2, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
           if (_tab == _ExploreTab.programs)
-            for (final program in _programs) ...[
-              HorizonPressable(
-                haptic: HorizonHapticKind.selection,
-                onTap: () => _openProgramDetail(program),
-                child: HorizonCard(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: HorizonColors.primaryFixed,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(
-                          Icons.school_outlined,
-                          size: 20,
-                          color: HorizonColors.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              program.title,
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              program.summary,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.bodyMedium,
-                            ),
-                            const SizedBox(height: 8),
-                            Wrap(
-                              spacing: 6,
-                              runSpacing: 6,
-                              children: [
-                                if (program.compatibleSeries.isNotEmpty)
-                                  HorizonStatusBadge(
-                                    label: 'Séries ${program.compatibleSeries.join("/")}',
-                                    kind: HorizonStatusKind.eligible,
-                                  ),
-                                if (program.costMinFcfa != null)
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 9,
-                                      vertical: 5,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: HorizonColors.amberSoft,
-                                      borderRadius: BorderRadius.circular(999),
-                                    ),
-                                    child: Text(
-                                      'Dès ${program.costMinFcfa} FCFA/an',
-                                      style: const TextStyle(
-                                        color: HorizonColors.warningFg,
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w700,
-                                        fontFeatures: [FontFeature.tabularFigures()],
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      const Icon(
-                        Icons.chevron_right_rounded,
-                        color: HorizonColors.textMuted,
-                      ),
-                    ],
+            HorizonGroupedSection(
+              children: [
+                for (var i = 0; i < _programs.length; i++)
+                  HorizonGroupedRow(
+                    title: _programs[i].title,
+                    subtitle: _programSubtitle(_programs[i]),
+                    showChevron: true,
+                    showDivider: i < _programs.length - 1,
+                    onTap: () => _openProgramDetail(_programs[i]),
                   ),
-                ),
-              ),
-              const SizedBox(height: 12),
-            ],
+              ],
+            ),
           if (_tab == _ExploreTab.careers)
-            for (final career in _careers) ...[
-              HorizonPressable(
-                haptic: HorizonHapticKind.selection,
-                onTap: () => _openCareerDetail(career),
-                child: HorizonCard(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: HorizonColors.amberSoft,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(
-                          Icons.work_outline_rounded,
-                          size: 20,
-                          color: HorizonColors.warningFg,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              career.title,
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              career.description,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.bodyMedium,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      const Icon(
-                        Icons.chevron_right_rounded,
-                        color: HorizonColors.textMuted,
-                      ),
-                    ],
+            HorizonGroupedSection(
+              children: [
+                for (var i = 0; i < _careers.length; i++)
+                  HorizonGroupedRow(
+                    title: _careers[i].title,
+                    subtitle: _careers[i].description,
+                    showChevron: true,
+                    showDivider: i < _careers.length - 1,
+                    onTap: () => _openCareerDetail(_careers[i]),
                   ),
-                ),
-              ),
-              const SizedBox(height: 12),
-            ],
+              ],
+            ),
           if (_tab == _ExploreTab.schools) ...[
             const Padding(
-              padding: EdgeInsets.only(bottom: 10),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: HorizonStatusBadge(
-                  label: 'Annuaire neutre • Sans classement sponsorisé',
-                  kind: HorizonStatusKind.validated,
+              padding: EdgeInsets.fromLTRB(4, 0, 4, 8),
+              child: Text(
+                'Annuaire neutre · Sans classement sponsorisé',
+                style: TextStyle(
+                  color: HorizonColors.textSecondary,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
-            for (final school in _schools) ...[
-              HorizonPressable(
-                haptic: HorizonHapticKind.selection,
-                onTap: () => _openSchoolDetail(school),
-                child: HorizonCard(
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: HorizonColors.surfaceLow,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(
-                          Icons.account_balance_rounded,
-                          size: 20,
-                          color: HorizonColors.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              school.name,
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${school.city}, ${school.country}',
-                              style: Theme.of(context).textTheme.bodyMedium,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const Icon(
-                        Icons.chevron_right_rounded,
-                        color: HorizonColors.textMuted,
-                      ),
-                    ],
+            HorizonGroupedSection(
+              children: [
+                for (var i = 0; i < _schools.length; i++)
+                  HorizonGroupedRow(
+                    title: _schools[i].name,
+                    subtitle: '${_schools[i].city}, ${_schools[i].country}',
+                    showChevron: true,
+                    showDivider: i < _schools.length - 1,
+                    onTap: () => _openSchoolDetail(_schools[i]),
                   ),
-                ),
-              ),
-              const SizedBox(height: 12),
-            ],
+              ],
+            ),
           ],
         ],
       ),
@@ -804,33 +630,20 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   }
 }
 
-class _DetailSectionBlock extends StatelessWidget {
-  const _DetailSectionBlock({required this.title, required this.body});
+class _DetailLabel extends StatelessWidget {
+  const _DetailLabel(this.text);
 
-  final String title;
-  final String? body;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title.toUpperCase(),
-            style: const TextStyle(
-              color: HorizonColors.textMuted,
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.6,
-            ),
-          ),
-          if (body != null) ...[
-            const SizedBox(height: 4),
-            Text(body!, style: Theme.of(context).textTheme.bodyMedium),
-          ],
-        ],
+    return Text(
+      text,
+      style: const TextStyle(
+        color: HorizonColors.textSecondary,
+        fontSize: 11.5,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.4,
       ),
     );
   }

@@ -82,9 +82,9 @@ class HorizonSimpleMarkdown extends StatelessWidget {
                   child: Text(
                     marker,
                     style: TextStyle(
-                      color: HorizonColors.amberPressed,
+                      color: HorizonColors.textSecondary,
                       fontSize: fontSize,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       height: 1.45,
                     ),
                   ),

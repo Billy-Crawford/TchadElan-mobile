@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/horizon_colors.dart';
 import '../../../core/widgets/horizon_card.dart';
+import '../../../core/widgets/horizon_grouped_list.dart';
 import '../../../core/widgets/horizon_pressable.dart';
 import '../data/orientation_repository.dart';
 import '../domain/orientation_models.dart';
@@ -189,7 +191,7 @@ class _OrientationTestScreenState extends ConsumerState<OrientationTestScreen> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(999),
                 child: Container(
-                  height: 6,
+                  height: 3,
                   color: HorizonColors.surfaceContainer,
                   alignment: Alignment.centerLeft,
                   child: AnimatedFractionallySizedBox(
@@ -200,7 +202,7 @@ class _OrientationTestScreenState extends ConsumerState<OrientationTestScreen> {
                     widthFactor: progress.clamp(0.0, 1.0),
                     child: Container(
                       decoration: BoxDecoration(
-                        color: HorizonColors.amberGlow,
+                        color: HorizonColors.primary,
                         borderRadius: BorderRadius.circular(999),
                       ),
                     ),
@@ -237,17 +239,9 @@ class _OrientationTestScreenState extends ConsumerState<OrientationTestScreen> {
                   duration:
                       disableAnim ? Duration.zero : const Duration(milliseconds: 200),
                   switchInCurve: Curves.easeOutCubic,
-                  child: Container(
+                  child: HorizonCard(
                     key: ValueKey(question.id),
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(20),
-                    decoration: ShapeDecoration(
-                      color: HorizonColors.surface,
-                      shape: ContinuousRectangleBorder(
-                        borderRadius: BorderRadius.circular(28),
-                        side: const BorderSide(color: HorizonColors.cardBorder),
-                      ),
-                    ),
+                    padding: const EdgeInsets.all(18),
                     child: Text(
                       question.text,
                       style: textTheme.headlineSmall?.copyWith(fontSize: 19),
@@ -255,19 +249,23 @@ class _OrientationTestScreenState extends ConsumerState<OrientationTestScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                for (final (score, title, subtitle) in _likertChoices) ...[
-                  _LikertOptionTile(
-                    key: Key('likert_${question.id}_$score'),
-                    score: score,
-                    title: title,
-                    subtitle: subtitle,
-                    selected: currentAnswer == score,
-                    onTap: () {
-                      setState(() => _answers[question.id] = score);
-                    },
-                  ),
-                  const SizedBox(height: 8),
-                ],
+                HorizonGroupedSection(
+                  children: [
+                    for (var i = 0; i < _likertChoices.length; i++)
+                      _LikertOptionTile(
+                        key: Key('likert_${question.id}_${_likertChoices[i].$1}'),
+                        score: _likertChoices[i].$1,
+                        title: _likertChoices[i].$2,
+                        subtitle: _likertChoices[i].$3,
+                        selected: currentAnswer == _likertChoices[i].$1,
+                        showDivider: i < _likertChoices.length - 1,
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          setState(() => _answers[question.id] = _likertChoices[i].$1);
+                        },
+                      ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -312,12 +310,6 @@ class _OrientationTestScreenState extends ConsumerState<OrientationTestScreen> {
                       width: double.infinity,
                       child: ElevatedButton(
                         key: Key(isLast ? 'test_submit_button' : 'test_next_button'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor:
-                              isLast ? HorizonColors.amber : HorizonColors.primary,
-                          foregroundColor:
-                              isLast ? HorizonColors.textPrimary : Colors.white,
-                        ),
                         onPressed: currentAnswer == null || _submitting
                             ? null
                             : () {
@@ -333,7 +325,7 @@ class _OrientationTestScreenState extends ConsumerState<OrientationTestScreen> {
                                 height: 20,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2.2,
-                                  color: HorizonColors.textPrimary,
+                                  color: Colors.white,
                                 ),
                               )
                             : Text(
@@ -360,6 +352,7 @@ class _LikertOptionTile extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.selected,
+    required this.showDivider,
     required this.onTap,
   });
 
@@ -367,75 +360,81 @@ class _LikertOptionTile extends StatelessWidget {
   final String title;
   final String subtitle;
   final bool selected;
+  final bool showDivider;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return HorizonPressable(
-      haptic: HorizonHapticKind.selection,
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 160),
-        curve: Curves.easeOutCubic,
-        constraints: const BoxConstraints(minHeight: 54),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: selected ? HorizonColors.primaryFixed : HorizonColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: selected ? HorizonColors.primary : HorizonColors.cardBorder,
-            width: selected ? 1.8 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: selected ? HorizonColors.primary : HorizonColors.surfaceLow,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                '$score',
-                style: TextStyle(
-                  color: selected ? HorizonColors.amberGlow : HorizonColors.textPrimary,
-                  fontWeight: FontWeight.w800,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Material(
+          color: selected ? HorizonColors.primaryFixed : Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 54),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 22,
+                      child: Text(
+                        '$score',
+                        style: TextStyle(
+                          color: selected ? HorizonColors.primary : HorizonColors.textMuted,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 15,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            style: TextStyle(
+                              color: selected
+                                  ? HorizonColors.primary
+                                  : HorizonColors.textPrimary,
+                              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                              fontSize: 15,
+                            ),
+                          ),
+                          Text(
+                            subtitle,
+                            style: const TextStyle(
+                              color: HorizonColors.textSecondary,
+                              fontSize: 12.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (selected)
+                      const Icon(
+                        CupertinoIcons.checkmark_alt,
+                        size: 20,
+                        color: HorizonColors.primary,
+                      ),
+                  ],
                 ),
               ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      color: selected ? HorizonColors.primary : HorizonColors.textPrimary,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14.5,
-                    ),
-                  ),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      color: HorizonColors.textSecondary,
-                      fontSize: 12.5,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (selected)
-              const Icon(Icons.check_circle_rounded, color: HorizonColors.primary),
-          ],
+          ),
         ),
-      ),
+        if (showDivider)
+          const Divider(
+            height: 0.5,
+            thickness: 0.5,
+            indent: 48,
+            color: HorizonColors.cardBorder,
+          ),
+      ],
     );
   }
 }

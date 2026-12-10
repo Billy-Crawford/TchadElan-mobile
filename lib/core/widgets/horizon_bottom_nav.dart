@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -18,32 +19,32 @@ class HorizonNavItem {
 const horizonNavItems = <HorizonNavItem>[
   HorizonNavItem(
     label: 'Accueil',
-    icon: Icons.home_outlined,
-    activeIcon: Icons.home_rounded,
+    icon: CupertinoIcons.house,
+    activeIcon: CupertinoIcons.house_fill,
   ),
   HorizonNavItem(
     label: 'Chat IA',
-    icon: Icons.auto_awesome_outlined,
-    activeIcon: Icons.auto_awesome_rounded,
+    icon: CupertinoIcons.chat_bubble_2,
+    activeIcon: CupertinoIcons.chat_bubble_2_fill,
   ),
   HorizonNavItem(
     label: 'Débouchés',
-    icon: Icons.explore_outlined,
-    activeIcon: Icons.explore_rounded,
+    icon: CupertinoIcons.compass,
+    activeIcon: CupertinoIcons.compass_fill,
   ),
   HorizonNavItem(
     label: 'Dossiers',
-    icon: Icons.folder_outlined,
-    activeIcon: Icons.folder_rounded,
+    icon: CupertinoIcons.folder,
+    activeIcon: CupertinoIcons.folder_fill,
   ),
   HorizonNavItem(
     label: 'Profil',
-    icon: Icons.person_outline_rounded,
-    activeIcon: Icons.person_rounded,
+    icon: CupertinoIcons.person,
+    activeIcon: CupertinoIcons.person_fill,
   ),
 ];
 
-/// Barre de navigation Apple-crafted 5 onglets (Midnight Ink actif + étincelle Élan Gold).
+/// Barre d'onglets iOS pure (CupertinoIcons + filet 0.5px + zéro pilule décorative).
 class HorizonBottomNav extends StatelessWidget {
   const HorizonBottomNav({
     super.key,
@@ -60,13 +61,13 @@ class HorizonBottomNav extends StatelessWidget {
       decoration: const BoxDecoration(
         color: HorizonColors.surface,
         border: Border(
-          top: BorderSide(color: HorizonColors.cardBorder, width: 0.8),
+          top: BorderSide(color: HorizonColors.cardBorder, width: 0.5),
         ),
       ),
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 66,
+          height: 58,
           child: Row(
             children: [
               for (var i = 0; i < horizonNavItems.length; i++)
@@ -99,7 +100,6 @@ class _NavTabButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = isActive ? HorizonColors.primary : HorizonColors.textMuted;
-    final disableAnim = MediaQuery.disableAnimationsOf(context);
 
     return Expanded(
       child: InkWell(
@@ -112,46 +112,34 @@ class _NavTabButton extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              AnimatedContainer(
-                duration: disableAnim
-                    ? Duration.zero
-                    : const Duration(milliseconds: 180),
-                curve: Curves.easeOutCubic,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                decoration: BoxDecoration(
-                  color: isActive ? HorizonColors.primaryFixed : Colors.transparent,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Icon(
-                  isActive ? item.activeIcon : item.icon,
-                  color: color,
-                  size: 22,
-                ),
+              Icon(
+                isActive ? item.activeIcon : item.icon,
+                color: color,
+                size: 22,
               ),
               const SizedBox(height: 2),
-              AnimatedContainer(
-                key: isActive ? const Key('active_nav_amber_dot') : null,
-                duration: disableAnim
-                    ? Duration.zero
-                    : const Duration(milliseconds: 180),
-                curve: Curves.easeOutCubic,
-                width: isActive ? 6 : 0,
-                height: 3.5,
-                decoration: BoxDecoration(
-                  color: isActive ? HorizonColors.amberGlow : Colors.transparent,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
-              const SizedBox(height: 2),
+              if (isActive)
+                Container(
+                  key: const Key('active_nav_amber_dot'),
+                  width: 4,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 1),
+                  decoration: const BoxDecoration(
+                    color: HorizonColors.amberGlow,
+                    shape: BoxShape.circle,
+                  ),
+                )
+              else
+                const SizedBox(height: 5),
               Text(
                 item.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: color,
-                  fontSize: 10.5,
+                  fontSize: 10,
                   letterSpacing: -0.1,
-                  fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                  fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
                 ),
               ),
             ],

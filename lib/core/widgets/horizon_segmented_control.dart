@@ -15,7 +15,7 @@ class HorizonSegment<T> {
   final Key? itemKey;
 }
 
-/// Contrôle segmenté façon iOS (piste douce + pilule blanche active + haptique).
+/// Contrôle segmenté fidèle à CupertinoSegmentedControl (piste #E3E3E8 + onglet blanc net).
 class HorizonSegmentedControl<T> extends StatelessWidget {
   const HorizonSegmentedControl({
     super.key,
@@ -33,10 +33,10 @@ class HorizonSegmentedControl<T> extends StatelessWidget {
     final disableAnim = MediaQuery.disableAnimationsOf(context);
 
     return Container(
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: const Color(0xFFE9EDF5),
-        borderRadius: BorderRadius.circular(14),
+        color: const Color(0xFFE3E3E8),
+        borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         children: [
@@ -51,42 +51,45 @@ class HorizonSegmentedControl<T> extends StatelessWidget {
                     onChanged(seg.value);
                   }
                 },
-                child: AnimatedContainer(
-                  duration: disableAnim
-                      ? Duration.zero
-                      : const Duration(milliseconds: 200),
-                  curve: Curves.fastOutSlowIn,
-                  constraints: const BoxConstraints(minHeight: 44),
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: seg.value == selectedValue
-                        ? HorizonColors.surface
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(10),
-                    boxShadow: seg.value == selectedValue
-                        ? const [
-                            BoxShadow(
-                              color: Color(0x120B1F44),
-                              blurRadius: 8,
-                              offset: Offset(0, 2),
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: Text(
-                    seg.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 42),
+                  child: AnimatedContainer(
+                    duration: disableAnim
+                        ? Duration.zero
+                        : const Duration(milliseconds: 180),
+                    curve: Curves.fastOutSlowIn,
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                    decoration: BoxDecoration(
                       color: seg.value == selectedValue
-                          ? HorizonColors.primary
-                          : HorizonColors.textSecondary,
-                      fontSize: 13,
-                      fontWeight: seg.value == selectedValue
-                          ? FontWeight.w700
-                          : FontWeight.w600,
+                          ? HorizonColors.surface
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(7),
+                      boxShadow: seg.value == selectedValue
+                          ? const [
+                              BoxShadow(
+                                color: Color(0x14000000),
+                                blurRadius: 4,
+                                offset: Offset(0, 1),
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: Text(
+                      seg.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: seg.value == selectedValue
+                            ? HorizonColors.textPrimary
+                            : HorizonColors.textSecondary,
+                        fontSize: 13,
+                        letterSpacing: -0.1,
+                        fontWeight: seg.value == selectedValue
+                            ? FontWeight.w600
+                            : FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),

@@ -4,7 +4,7 @@ import '../theme/horizon_colors.dart';
 
 enum HorizonStatusKind { eligible, pending, validated }
 
-/// Pastille de statut avec point indicateur 6px conforme à docs/DESIGN.md.
+/// Étiquette de statut sobre façon iOS (point discret + texte neutre lisible).
 class HorizonStatusBadge extends StatelessWidget {
   const HorizonStatusBadge({
     super.key,
@@ -17,17 +17,17 @@ class HorizonStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (fg, bg) = switch (kind) {
-      HorizonStatusKind.eligible => (HorizonColors.successFg, HorizonColors.successBg),
-      HorizonStatusKind.pending => (HorizonColors.warningFg, HorizonColors.warningBg),
-      HorizonStatusKind.validated => (HorizonColors.infoFg, HorizonColors.infoBg),
+    final (dotColor, bg) = switch (kind) {
+      HorizonStatusKind.eligible => (HorizonColors.emeraldBright, HorizonColors.surfaceLow),
+      HorizonStatusKind.pending => (HorizonColors.amber, HorizonColors.surfaceLow),
+      HorizonStatusKind.validated => (HorizonColors.primary, HorizonColors.surfaceLow),
     };
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(6),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -35,7 +35,7 @@ class HorizonStatusBadge extends StatelessWidget {
           Container(
             width: 6,
             height: 6,
-            decoration: BoxDecoration(color: fg, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
           ),
           const SizedBox(width: 6),
           Flexible(
@@ -43,10 +43,11 @@ class HorizonStatusBadge extends StatelessWidget {
               label,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: fg,
+              style: const TextStyle(
+                color: HorizonColors.textSecondary,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
+                letterSpacing: -0.1,
               ),
             ),
           ),

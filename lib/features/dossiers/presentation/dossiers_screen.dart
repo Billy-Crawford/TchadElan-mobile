@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -136,7 +137,7 @@ class _DossiersScreenState extends ConsumerState<DossiersScreen> {
       isScrollControlled: true,
       backgroundColor: HorizonColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) => _CreateContactSheet(
         schools: schools,
@@ -155,7 +156,7 @@ class _DossiersScreenState extends ConsumerState<DossiersScreen> {
       isScrollControlled: true,
       backgroundColor: HorizonColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) => SafeArea(
         child: DraggableScrollableSheet(
@@ -170,14 +171,6 @@ class _DossiersScreenState extends ConsumerState<DossiersScreen> {
               HorizonSheetHeader(
                 title: guide.title,
                 subtitle: guide.summary.isNotEmpty ? guide.summary : null,
-              ),
-              const SizedBox(height: 10),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: HorizonStatusBadge(
-                  label: guide.category.isEmpty ? 'Guide pratique' : guide.category,
-                  kind: HorizonStatusKind.validated,
-                ),
               ),
               const SizedBox(height: 16),
               HorizonSimpleMarkdown(
@@ -200,17 +193,15 @@ class _DossiersScreenState extends ConsumerState<DossiersScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Editorial Apple Header
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
               child: Text(
                 'Mes Dossiers',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 24),
+                style: Theme.of(context).textTheme.headlineSmall,
               ),
             ),
-
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: HorizonSegmentedControl<_DossiersTab>(
@@ -243,25 +234,20 @@ class _DossiersScreenState extends ConsumerState<DossiersScreen> {
               decoration: const BoxDecoration(
                 color: HorizonColors.surface,
                 border: Border(
-                  top: BorderSide(color: HorizonColors.cardBorder, width: 0.8),
+                  top: BorderSide(color: HorizonColors.cardBorder, width: 0.5),
                 ),
               ),
               child: HorizonPressable(
                 haptic: HorizonHapticKind.light,
                 onTap: _openCreateContactSheet,
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 52),
+                  constraints: const BoxConstraints(minHeight: 50),
                   child: SizedBox(
                     width: double.infinity,
-                    child: ElevatedButton.icon(
+                    child: ElevatedButton(
                       key: const Key('dossiers_new_request_button'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: HorizonColors.primary,
-                        foregroundColor: Colors.white,
-                      ),
                       onPressed: _openCreateContactSheet,
-                      icon: const Icon(Icons.add_rounded),
-                      label: const Text('Nouvelle demande de contact'),
+                      child: const Text('Nouvelle demande de contact'),
                     ),
                   ),
                 ),
@@ -278,10 +264,10 @@ class _DossiersScreenState extends ConsumerState<DossiersScreen> {
         children: [
           for (var i = 0; i < 2; i++) ...[
             Container(
-              height: 112,
+              height: 96,
               decoration: BoxDecoration(
                 color: HorizonColors.surface,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
             const SizedBox(height: 12),
@@ -298,7 +284,7 @@ class _DossiersScreenState extends ConsumerState<DossiersScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.wifi_off_rounded, size: 40, color: HorizonColors.errorFg),
+                const Icon(CupertinoIcons.wifi_slash, size: 36, color: HorizonColors.errorFg),
                 const SizedBox(height: 12),
                 Text(_error!, textAlign: TextAlign.center),
                 const SizedBox(height: 16),
@@ -316,7 +302,6 @@ class _DossiersScreenState extends ConsumerState<DossiersScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             HorizonCard(
-              tonal: true,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -369,14 +354,14 @@ class _DossiersScreenState extends ConsumerState<DossiersScreen> {
                       Text(req.programTitle!, style: Theme.of(context).textTheme.bodyMedium),
                     ],
                     if (req.parentalConsent != null) ...[
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
                       Text(
                         'Accord parental (${req.parentalConsent!.parentName}) : '
                         '${req.parentalConsent!.status == "granted" ? "Accordé" : "En attente mail"}',
                         style: const TextStyle(
                           color: HorizonColors.textSecondary,
                           fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
@@ -398,13 +383,11 @@ class _DossiersScreenState extends ConsumerState<DossiersScreen> {
       );
     }
 
-    // Guides EF-17
     if (_guides.isEmpty) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: HorizonCard(
-            tonal: true,
             child: const Text(
               'Les guides de constitution de dossier seront publiés prochainement.',
               textAlign: TextAlign.center,
@@ -420,32 +403,23 @@ class _DossiersScreenState extends ConsumerState<DossiersScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
-          if (_guidesFromCache) ...[
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              margin: const EdgeInsets.only(bottom: 10),
-              decoration: BoxDecoration(
-                color: HorizonColors.warningBg,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Text(
+          if (_guidesFromCache)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 10),
+              child: Text(
                 'Guides lus depuis le cache hors-ligne (EF-18)',
                 style: TextStyle(
                   color: HorizonColors.warningFg,
                   fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
-          ],
           HorizonGroupedSection(
-            title: 'Guides pratiques post-Bac (${_guides.length})',
+            title: 'Guides pratiques (${_guides.length})',
             children: [
               for (var i = 0; i < _guides.length; i++)
                 HorizonGroupedRow(
-                  leadingIcon: Icons.menu_book_rounded,
-                  iconBg: HorizonColors.primaryFixed,
-                  iconColor: HorizonColors.primary,
                   title: _guides[i].title,
                   subtitle: _guides[i].summary.isNotEmpty ? _guides[i].summary : null,
                   showChevron: true,
@@ -601,13 +575,13 @@ class _CreateContactSheetState extends ConsumerState<_CreateContactSheet> {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: HorizonColors.errorBg,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     _error!,
                     style: const TextStyle(
                       color: HorizonColors.errorFg,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
@@ -638,108 +612,70 @@ class _CreateContactSheetState extends ConsumerState<_CreateContactSheet> {
                 ),
               ),
               if (_needsBirthDateInput) ...[
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: HorizonColors.surfaceLow,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: HorizonColors.cardBorder),
+                const SizedBox(height: 14),
+                const Text(
+                  'Âge requis avant mise en relation (EF-16)',
+                  style: TextStyle(
+                    color: HorizonColors.textPrimary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13.5,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Text(
-                        'Âge requis avant mise en relation',
-                        style: TextStyle(
-                          color: HorizonColors.primary,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 13,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'Renseigne ta date de naissance pour vérifier automatiquement si '
-                        'l’accord parental (EF-16) est nécessaire.',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          color: HorizonColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      HorizonBirthDateField(
-                        key: const Key('contact_birth_date_field'),
-                        birthDateIso: _birthDate,
-                        onChanged: (iso) => setState(() {
-                          _birthDate = iso;
-                          _error = null;
-                        }),
-                      ),
-                    ],
-                  ),
+                ),
+                const SizedBox(height: 6),
+                HorizonBirthDateField(
+                  key: const Key('contact_birth_date_field'),
+                  birthDateIso: _birthDate,
+                  onChanged: (iso) => setState(() {
+                    _birthDate = iso;
+                    _error = null;
+                  }),
                 ),
               ],
               if (_requiresParentConsent) ...[
-                const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: HorizonColors.warningBg,
-                    borderRadius: BorderRadius.circular(14),
+                const SizedBox(height: 16),
+                const Text(
+                  'Protection des mineurs (EF-16)',
+                  style: TextStyle(
+                    color: HorizonColors.textPrimary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13.5,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Text(
-                        'Protection des mineurs (EF-16)',
-                        style: TextStyle(
-                          color: HorizonColors.warningFg,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 13,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'Un lien de confirmation sera envoyé par e-mail à ton parent/tuteur '
-                        'avant toute transmission.',
-                        style: TextStyle(fontSize: 12.5, color: HorizonColors.textSecondary),
-                      ),
-                      const SizedBox(height: 10),
-                      TextField(
-                        key: const Key('contact_parent_name_field'),
-                        controller: _parentNameCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'Nom du parent / tuteur',
-                          fillColor: HorizonColors.surface,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      TextField(
-                        key: const Key('contact_parent_email_field'),
-                        controller: _parentEmailCtrl,
-                        keyboardType: TextInputType.emailAddress,
-                        decoration: const InputDecoration(
-                          labelText: 'E-mail du parent / tuteur',
-                          fillColor: HorizonColors.surface,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      TextField(
-                        controller: _parentPhoneCtrl,
-                        keyboardType: TextInputType.phone,
-                        decoration: const InputDecoration(
-                          labelText: 'Téléphone parent (optionnel)',
-                          prefixText: '+235 ',
-                          fillColor: HorizonColors.surface,
-                        ),
-                      ),
-                    ],
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Un lien de confirmation sera envoyé par e-mail à ton parent/tuteur avant toute transmission.',
+                  style: TextStyle(fontSize: 12.5, color: HorizonColors.textSecondary),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  key: const Key('contact_parent_name_field'),
+                  controller: _parentNameCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Nom du parent / tuteur',
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  key: const Key('contact_parent_email_field'),
+                  controller: _parentEmailCtrl,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(
+                    labelText: 'E-mail du parent / tuteur',
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _parentPhoneCtrl,
+                  keyboardType: TextInputType.phone,
+                  decoration: const InputDecoration(
+                    labelText: 'Téléphone parent (optionnel)',
+                    prefixText: '+235 ',
                   ),
                 ),
               ],
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               InkWell(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(10),
                 onTap: () {
                   HapticFeedback.selectionClick();
                   setState(() => _studentConsent = !_studentConsent);
@@ -757,7 +693,7 @@ class _CreateContactSheetState extends ConsumerState<_CreateContactSheet> {
                     const Expanded(
                       child: Text(
                         'J’autorise TchadElan à préparer ma mise en relation.',
-                        style: TextStyle(fontSize: 13),
+                        style: TextStyle(fontSize: 13.5),
                       ),
                     ),
                   ],
@@ -765,7 +701,7 @@ class _CreateContactSheetState extends ConsumerState<_CreateContactSheet> {
               ),
               const SizedBox(height: 14),
               ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 52),
+                constraints: const BoxConstraints(minHeight: 50),
                 child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(

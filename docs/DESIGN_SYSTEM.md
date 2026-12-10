@@ -1,30 +1,31 @@
-# Design System Mobile v3.0 — TchadÉlan × Apple HIG Craft
+# Design System Mobile — Apple Cupertino × TchadÉlan
 
-Référence autonome de l'application Flutter TchadElan (remplace intégralement l'inspiration Stitch).
+Référence autonome de l'application Flutter TchadElan, conçue sans aucun tic visuel IA (zéro dégradé, zéro ombre portée décorative, zéro carré pastel, zéro emoji, zéro puce superflue).
 
-## 1. Palette Officielle (ADN du Logo TchadÉlan) & Contraste WCAG AA
+## 1. Discipline Monochrome 95 %
 | Rôle | Token (`HorizonColors`) | Valeur |
 |---|---|---|
-| Fond porcelaine principal | `canvas` / `surfaceLow` | `#F6F7FA` / `#EEF1F6` |
-| Surface pure carte / liste groupée | `surface` | `#FFFFFF` + trait fin `#E6EAF2` |
-| Primaire (Midnight Ink — Logo) | `primaryDeep` / `primary` | `#071630` / `#0B1F44` |
-| Accent chaud (Élan Gold — Logo) | `amber` / `amberGlow` | `#F59E0B` / `#F7A51C` |
-| Étincelle destructive (Crimson Spark) | `crimson` / `crimsonSoft` | `#E13542` / `#FDECEE` |
-| Texte principal / secondaire / neutre | `textPrimary` / `textSecondary` / `textMuted` | `#0B1528` / `#4B5568` / `#6B7280` |
-| Statuts | `success` / `info` / `warning` / `error` | `#047857` / `#1E40AF` / `#B45309` / `#C81E2B` |
+| Fond groupé iOS | `canvas` | `#F2F2F7` |
+| Surface plate pure | `surface` | `#FFFFFF` (0 ombre portée) |
+| Champ / piste douce | `surfaceLow` / `surfaceContainer` | `#EBEBF0` / `#E5E5EA` |
+| Filets séparateurs | `cardBorder` (`0.5px`) | `#E5E5EA` |
+| Encre marque TchadÉlan | `primary` / `primaryDeep` | `#0B1F44` / `#071630` |
+| Micro-accent unique | `amberGlow` (`4px` dot actif nav) | `#F59E0B` |
+| Texte principal / secondaire / neutre | `textPrimary` / `textSecondary` / `textMuted` | `#111827` / `#6C6C70` / `#8E8E93` |
+| Destructif / Erreur | `crimson` / `errorFg` | `#DC2626` |
 
-## 2. Primitives Apple HIG & Rythme 8pt
-- Espacements exclusifs : `4`, `8`, `12`, `16`, `20`, `24`, `32`.
-- Composants natifs : `HorizonCard` (squircles continus), `HorizonSegmentedControl` (piste `#E9EDF5` + pilule blanche), `HorizonGroupedSection` / `HorizonGroupedRow` (listes façon Réglages iOS avec séparateurs indentés), `HorizonSheetHeader` (poignée `36×4px` + titre éditorial), `HorizonSimpleMarkdown` (rendu Markdown propre sans dépendance), `HorizonBirthDateField`.
-- Champs de saisie : remplissage doux `surfaceLow` sans bordure au repos (`radius: 14`), anneau `primary` au focus.
-- Cibles tactiles : **minimum `48 × 48 dp`** sur tous les contrôles interactifs.
+## 2. Composants Natifs iOS & Icônes
+- **Icônes** : exclusivement `CupertinoIcons` monochromes (zéro icône étincelle, zéro boîte colorée derrière les icônes).
+- **Listes groupées** : `HorizonGroupedSection` / `HorizonGroupedRow` façon *Réglages iOS* (#FFFFFF plat sur #F2F2F7, séparateurs `0.5px` indentés).
+- **Onglets segmentés** : `HorizonSegmentedControl` fidèle à `CupertinoSegmentedControl`.
+- **Boutons** : bouton principal plat `#0B1F44` (`radius: 12`, `minHeight: 50`), secondaire texte sobre `#0B1F44`.
+- **Cibles tactiles** : **minimum `48 × 48 dp`**.
 
 ## 3. Typographie & Chiffres
-- Titres éditoriaux nets (`25px` écran `w800`, `16.5px` carte `w700`).
+- Titres nets (`26px` Large Title `w700`, `16px` titre `w600`).
 - **Chiffres tabulaires obligatoires** (`FontFeature.tabularFigures()`) sur coûts FCFA, scores RIASEC, pourcentages, âges et quotas.
 
 ## 4. Motion & Haptics (60fps Android)
-- **Appui tactile** : `HorizonPressable` (`scale 0.975`, `100ms`, `Curves.easeOutCubic`, désactivé si `disableAnimations`).
-- **Transitions d'état** : `180ms–220ms`, `Curves.fastOutSlowIn` (zéro `Curves.linear`, zéro `BackdropFilter` lourd sur listes).
-- **Haptique** : `selectionClick` (onglets, segments, choix RIASEC), `lightImpact` (CTA principal), `mediumImpact` (fin de test, consentement), `heavyImpact` (erreur/suppression).
-- **4 états obligatoires** sur chaque écran connecté : chargement squelette, contenu, vide constructif, erreur/hors-ligne (`EF-18`) avec bouton *Réessayer*.
+- `HorizonPressable` (`scale 0.975`, `100ms`, `Curves.easeOutCubic`, désactivé si `disableAnimations`).
+- `HapticFeedback` natif (`selectionClick`, `lightImpact`, `mediumImpact`, `heavyImpact`).
+- **4 états obligatoires** sur chaque écran connecté : chargement squelette, contenu, vide constructif, erreur/hors-ligne (`EF-18`).

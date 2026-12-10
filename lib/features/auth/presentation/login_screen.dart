@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -90,21 +91,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Center(
-                  child: Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: ShapeDecoration(
-                      color: HorizonColors.surface,
-                      shape: ContinuousRectangleBorder(
-                        borderRadius: BorderRadius.circular(28),
-                        side: const BorderSide(color: HorizonColors.cardBorder),
-                      ),
-                    ),
-                    child: Image.asset(
-                      'assets/images/icon_tchadelan.png',
-                      width: 44,
-                      height: 44,
-                      fit: BoxFit.contain,
-                    ),
+                  child: Image.asset(
+                    'assets/images/icon_tchadelan.png',
+                    width: 40,
+                    height: 40,
+                    fit: BoxFit.contain,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -144,7 +135,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         decoration: const InputDecoration(
                           labelText: 'E-mail ou téléphone',
                           hintText: 'ex. moussa@example.td ou 66123456',
-                          prefixIcon: Icon(Icons.person_outline_rounded),
+                          prefixIcon: Icon(CupertinoIcons.person),
                         ),
                         validator: (val) {
                           if (val == null || val.trim().isEmpty) {
@@ -162,7 +153,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         onFieldSubmitted: (_) => _submit(),
                         decoration: InputDecoration(
                           labelText: 'Mot de passe',
-                          prefixIcon: const Icon(Icons.lock_outline_rounded),
+                          prefixIcon: const Icon(CupertinoIcons.lock),
                           suffixIcon: IconButton(
                             tooltip: _obscurePassword ? 'Afficher' : 'Masquer',
                             onPressed: () {
@@ -170,8 +161,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             },
                             icon: Icon(
                               _obscurePassword
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
+                                  ? CupertinoIcons.eye
+                                  : CupertinoIcons.eye_slash,
                             ),
                           ),
                         ),

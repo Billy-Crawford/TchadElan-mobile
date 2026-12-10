@@ -127,8 +127,8 @@ void main() {
     expect(find.text('92 % Match'), findsOneWidget);
     expect(find.text('Génie Civil & BTP'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Voir la fiche'));
-    await tester.tap(find.text('Voir la fiche'));
+    await tester.ensureVisible(find.text('Génie Civil & BTP'));
+    await tester.tap(find.text('Génie Civil & BTP'));
     await tester.pumpAndSettle();
     expect(find.text('Pourquoi cette piste ressort pour toi'), findsOneWidget);
   });

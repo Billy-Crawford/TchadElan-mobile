@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/horizon_colors.dart';
 
-/// Surface carte Apple HIG (squircle continu, trait fin 1px et ombre diffuse Midnight Ink).
+/// Carte Apple plate : contraste net #FFFFFF sur #F2F2F7 + filet 0.5px sans ombre portée.
 class HorizonCard extends StatelessWidget {
   const HorizonCard({
     super.key,
@@ -22,32 +22,24 @@ class HorizonCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final borderColor = highlightBorder
-        ? HorizonColors.primary.withValues(alpha: 0.28)
-        : (tonal ? HorizonColors.surfaceContainer : HorizonColors.cardBorder);
+        ? HorizonColors.primary
+        : HorizonColors.cardBorder;
 
     return Container(
-      decoration: ShapeDecoration(
+      decoration: BoxDecoration(
         color: tonal ? HorizonColors.surfaceLow : HorizonColors.surface,
-        shape: ContinuousRectangleBorder(
-          borderRadius: BorderRadius.circular(36),
-          side: BorderSide(color: borderColor, width: 1),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: borderColor,
+          width: highlightBorder ? 1.2 : 0.5,
         ),
-        shadows: tonal
-            ? null
-            : const [
-                BoxShadow(
-                  color: Color(0x0A0B1F44),
-                  blurRadius: 18,
-                  offset: Offset(0, 6),
-                ),
-              ],
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(14),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(14),
           child: Padding(padding: padding, child: child),
         ),
       ),
