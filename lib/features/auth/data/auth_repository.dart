@@ -45,11 +45,17 @@ class AuthRepository {
     }
   }
 
-  Future<AuthUser> verifyEmail(String token) async {
+  Future<AuthUser> verifyEmail({
+    required String email,
+    required String code,
+  }) async {
     try {
       final response = await _dio.post<Map<String, dynamic>>(
         '/api/v1/auth/verify-email/',
-        data: {'token': token.trim()},
+        data: {
+          'email': email.trim(),
+          'code': code.trim(),
+        },
       );
       _logger.info('auth_verify_email_success', {'status': response.statusCode});
       return AuthUser.fromJson(response.data ?? const <String, dynamic>{});
@@ -67,7 +73,7 @@ class AuthRepository {
       );
       _logger.info('auth_resend_verification', {'status': response.statusCode});
       return response.data?['detail']?.toString() ??
-          'Si ce compte existe, un nouveau lien a été envoyé.';
+          'Si ce compte existe, un nouveau code à 6 chiffres a été envoyé.';
     } on DioException catch (e) {
       _logger.warning('auth_resend_failed', {'status': e.response?.statusCode});
       throw ApiException.fromDio(e);

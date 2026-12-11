@@ -16,6 +16,7 @@ import 'package:tchadelan_mobile/core/theme/horizon_theme.dart';
 import 'package:tchadelan_mobile/features/auth/data/auth_repository.dart';
 import 'package:tchadelan_mobile/features/auth/presentation/login_screen.dart';
 import 'package:tchadelan_mobile/features/auth/presentation/register_screen.dart';
+import 'package:tchadelan_mobile/features/auth/presentation/verify_email_screen.dart';
 
 typedef _Handler = ResponseBody Function(RequestOptions options);
 
@@ -104,6 +105,9 @@ void main() {
         }, 201);
       }
       if (options.path == '/api/v1/auth/verify-email/') {
+        final data = options.data as Map<String, dynamic>;
+        expect(data['email'], 'moussa.ali@example.td');
+        expect(data['code'], '482915');
         return _json({
           'id': 'u-1',
           'email': 'moussa.ali@example.td',
@@ -193,9 +197,9 @@ void main() {
     await tester.tap(find.byKey(const Key('register_submit_button')));
     await tester.pumpAndSettle();
 
-    // 2. Verify Email
+    // 2. Verify Email (6-digit OTP)
     expect(find.text('Activer mon compte'), findsNWidgets(2));
-    await tester.enterText(find.byKey(const Key('verify_token_field')), 'tok-123');
+    await tester.enterText(find.byKey(const Key('verify_code_field')), '482915');
     await tester.tap(find.byKey(const Key('verify_submit_button')));
     await tester.pumpAndSettle();
 
@@ -239,6 +243,20 @@ void main() {
         child: MediaQuery(
           data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
           child: MaterialApp(theme: buildHorizonTheme(), home: const RegisterScreen()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
+          child: MaterialApp(
+            theme: buildHorizonTheme(),
+            home: const VerifyEmailScreen(initialEmail: 'moussa.ali@example.td'),
+          ),
         ),
       ),
     );

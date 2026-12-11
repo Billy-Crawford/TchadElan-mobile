@@ -9,7 +9,7 @@ class AppConfig {
   factory AppConfig.fromEnvironment() {
     const baseUrl = String.fromEnvironment(
       'API_BASE_URL',
-      defaultValue: 'http://127.0.0.1:8000',
+      defaultValue: 'https://tchadelan-api.onrender.com',
     );
     return const AppConfig(apiBaseUrl: baseUrl);
   }

@@ -54,5 +54,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Cha
 - Suppression totale des tics de génération IA : **0 dégradé** (`LinearGradient`/`RadialGradient`), **0 ombre portée** sur cartes, **0 icône étincelle** (`auto_awesome`), **0 carré pastel**, **0 emoji** (`👋`) et **0 bouton jaune criard**.
 - Adoption de la toile iOS `#F2F2F7`, cartes plates `#FFFFFF`, `CupertinoIcons` monochromes, `HorizonSegmentedControl` façon `CupertinoSegmentedControl`, barres de progression `3px`, listes groupées façon *Réglages iOS* / *Apple Santé* et bulles iMessage nettes.
 
-### Changed — 2026-12-10 (Compatibilité réveil Render Free)
+### Changed — 2026-12-10 (Compatibilité réveil Render Free & URL API par défaut)
 - Relèvement des timeouts réseau par défaut dans [`AppConfig`](../lib/core/config/app_config.dart) (`connectTimeout: 60s`, `receiveTimeout: 65s`) pour supporter le cold-start de Render Free sans faux timeout sur smartphone.
+- Définition de `https://tchadelan-api.onrender.com` comme URL API par défaut dans [`AppConfig.fromEnvironment()`](../lib/core/config/app_config.dart) pour lancer l'app directement sans `--dart-define` (tout en conservant `--dart-define=API_BASE_URL=http://127.0.0.1:8000` pour le dev local).
+
+### Changed — 2026-12-11 (Activation e-mail par code OTP à 6 chiffres)
+- Mise à jour de [`AuthRepository.verifyEmail`](../lib/features/auth/data/auth_repository.dart) (`email` + `code` à 6 chiffres) et reconstruction de [`VerifyEmailScreen`](../lib/features/auth/presentation/verify_email_screen.dart) en style Apple Cupertino épuré (saisie numérique centrée `AutofillHints.oneTimeCode`, renvoi de code, validation `360×640` à `1.3x` dans `auth_flow_test.dart`).
