@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/horizon_colors.dart';
+import '../../../core/utils/horizon_formatters.dart';
 import '../../../core/widgets/horizon_birth_date_field.dart';
 import '../../../core/widgets/horizon_card.dart';
 import '../../../core/widgets/horizon_grouped_list.dart';
@@ -126,16 +127,16 @@ class _ProfileContent extends StatelessWidget {
         .map((p) => p[0].toUpperCase())
         .join();
     final pct = profile.completionPercentage.clamp(0, 100);
-    final parsedBirth = parseIsoDate(profile.birthDate);
     final birthAge = computeAgeFromIso(profile.birthDate);
-    final birthDateDisplay = parsedBirth != null && birthAge != null
-        ? '${formatDisplayDate(parsedBirth)} ($birthAge ans)'
+    final formattedBirth = formatFrenchDate(profile.birthDate);
+    final birthDateDisplay = formattedBirth.isNotEmpty && birthAge != null
+        ? '$formattedBirth ($birthAge ans)'
         : 'Non renseignée (requise pour les dossiers)';
     final statusLine = (profile.birthDate == null || profile.birthDate!.trim().isEmpty)
         ? 'Âge à renseigner · Profil $pct %'
         : profile.isMinor == false
             ? 'Majeur · Profil $pct %'
-            : 'Mineur (EF-16) · Profil $pct %';
+            : 'Mineur · Accord parental requis · Profil $pct %';
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
@@ -241,18 +242,20 @@ class _ProfileContent extends StatelessWidget {
             ),
             HorizonGroupedRow(
               title: 'Ville',
-              subtitle: profile.city.isEmpty ? 'Non renseignée' : profile.city,
+              subtitle: profile.city.isEmpty
+                  ? 'Non renseignée'
+                  : formatCity(profile.city),
             ),
             HorizonGroupedRow(
               title: 'Classe & Série',
-              subtitle: '${profile.gradeLevel.isEmpty ? "-" : profile.gradeLevel} · '
+              subtitle: '${formatGradeLevel(profile.gradeLevel)} · '
                   '${profile.series.isEmpty ? "-" : "Série ${profile.series}"}',
             ),
             HorizonGroupedRow(
               title: 'Budget max',
               subtitle: profile.budgetMaxFcfa == null
                   ? 'Non défini'
-                  : '${profile.budgetMaxFcfa} FCFA/an',
+                  : formatFcfa(profile.budgetMaxFcfa!),
               showDivider:
                   profile.parentName.isNotEmpty || profile.parentEmail.isNotEmpty,
             ),
@@ -280,9 +283,10 @@ class _ProfileContent extends StatelessWidget {
               for (var i = 0; i < bundle.sessions.take(5).length; i++)
                 HorizonGroupedRow(
                   title: 'Profil : ${bundle.sessions[i].topCodes.join(" - ")}',
-                  subtitle: bundle.sessions[i].completedAt.length >= 10
-                      ? 'Complété le ${bundle.sessions[i].completedAt.substring(0, 10)}'
-                      : 'Session enregistrée',
+                  subtitle: () {
+                    final d = formatFrenchDate(bundle.sessions[i].completedAt);
+                    return d.isNotEmpty ? 'Complété le $d' : 'Session enregistrée';
+                  }(),
                   showChevron: true,
                   showDivider: i < bundle.sessions.take(5).length - 1 ||
                       bundle.snapshots.isNotEmpty,
@@ -306,7 +310,7 @@ class _ProfileContent extends StatelessWidget {
           title: 'Confidentialité',
           children: [
             HorizonGroupedRow(
-              title: 'Zéro PII envoyée à l’IA',
+              title: 'Échanges anonymes avec le Conseiller IA',
               subtitle:
                   'Ton nom, e-mail et téléphone ne sont jamais transmis au modèle Gemini.',
               showDivider: false,

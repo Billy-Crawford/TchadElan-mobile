@@ -119,6 +119,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Salam ! Comment puis-je t’aider ?'), findsOneWidget);
+    expect(find.text('Sources vérifiées · Échanges anonymes'), findsOneWidget);
+    expect(find.textContaining('0 PII'), findsNothing);
 
     // 1. Question -> stream SSE + citation cliquable
     await tester.enterText(
@@ -133,11 +135,12 @@ void main() {
 
     await tester.tap(find.byKey(const Key('chat_citations_button_msg-1')));
     await tester.pumpAndSettle();
-    expect(find.text('Sources certifiées RAG'), findsOneWidget);
-    expect(find.textContaining('MESRI Tchad 2026'), findsOneWidget);
+    expect(find.text('Sources vérifiées'), findsOneWidget);
+    expect(find.textContaining('9 décembre 2026'), findsOneWidget);
+    expect(find.text('Tchad'), findsOneWidget);
 
     // Fermer la feuille de citations
-    Navigator.of(tester.element(find.text('Sources certifiées RAG'))).pop();
+    Navigator.of(tester.element(find.text('Sources vérifiées'))).pop();
     await tester.pumpAndSettle();
 
     // 2. Question hors base -> EF-23
@@ -196,5 +199,80 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ChatScreen falls back to /ask/ when stream returns empty and shows retry on failure',
+      (tester) async {
+    final storage = InMemoryTokenStorage();
+    await storage.saveTokens(access: 'jwt-ok', refresh: 'refresh-ok');
+    const config = AppConfig(apiBaseUrl: 'https://api.test.td');
+    final dio = createApiDio(config: config, tokenStorage: storage);
+
+    var failSync = false;
+    dio.httpClientAdapter = _ChatMockAdapter((options) {
+      if (options.path == '/api/v1/chat/conversations/' && options.method == 'GET') {
+        return _json([
+          {
+            'id': 'conv-1',
+            'title': '',
+            'created_at': '2026-12-09T12:00:00Z',
+            'updated_at': '2026-12-09T12:00:00Z',
+          }
+        ], 200);
+      }
+      if (options.path == '/api/v1/chat/conversations/conv-1/messages/') {
+        return _json(<dynamic>[], 200);
+      }
+      if (options.path == '/api/v1/chat/conversations/conv-1/ask-stream/') {
+        return _sse(const <String>[]);
+      }
+      if (options.path == '/api/v1/chat/conversations/conv-1/ask/') {
+        if (failSync) {
+          return _json({'detail': 'Service indisponible', 'code': 'ai_provider_error'}, 502);
+        }
+        return _json({
+          'message': {
+            'id': 'msg-sync',
+            'role': 'assistant',
+            'content': 'Réponse récupérée via repli synchrone.',
+            'citations': <dynamic>[],
+            'is_refusal': false,
+            'flagged_distress': false,
+          },
+          'remaining_daily_quota': 17,
+        }, 200);
+      }
+      return _json(<dynamic>[], 404);
+    });
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appConfigProvider.overrideWithValue(config),
+          tokenStorageProvider.overrideWithValue(storage),
+          apiDioProvider.overrideWithValue(dio),
+        ],
+        child: MaterialApp(theme: buildHorizonTheme(), home: const ChatScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // 1. Flux vide -> repli transparent vers /ask/
+    await tester.enterText(find.byKey(const Key('chat_input_field')), 'Bonjour ?');
+    await tester.tap(find.byKey(const Key('chat_send_button')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Réponse récupérée via repli synchrone.'), findsOneWidget);
+
+    // 2. Échec complet -> bannière erreur + bouton Réessayer fonctionnel
+    failSync = true;
+    await tester.enterText(find.byKey(const Key('chat_input_field')), 'Filières Bac D ?');
+    await tester.tap(find.byKey(const Key('chat_send_button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('chat_retry_send_button')), findsOneWidget);
+
+    failSync = false;
+    await tester.tap(find.byKey(const Key('chat_retry_send_button')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Réponse récupérée via repli synchrone.'), findsNWidgets(2));
   });
 }

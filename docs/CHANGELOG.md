@@ -60,3 +60,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Cha
 
 ### Changed — 2026-12-11 (Activation e-mail par code OTP à 6 chiffres)
 - Mise à jour de [`AuthRepository.verifyEmail`](../lib/features/auth/data/auth_repository.dart) (`email` + `code` à 6 chiffres) et reconstruction de [`VerifyEmailScreen`](../lib/features/auth/presentation/verify_email_screen.dart) en style Apple Cupertino épuré (saisie numérique centrée `AutofillHints.oneTimeCode`, renvoi de code, validation `360×640` à `1.3x` dans `auth_flow_test.dart`).
+
+### Changed & Fixed — 2026-12-29 (Chantier 1 — Ajustements V1 suite au retour terrain)
+- Création de [`horizon_formatters.dart`](../lib/core/utils/horizon_formatters.dart) + tests (`1 000 000 FCFA/an`, `N'Djamena`, `Terminale`, `14 décembre 2026`, fiabilité, zones, niveaux de compatibilité).
+- **Accueil & Résultats (`HomeScreen`, `OrientationResultScreen`)** : remplacement des pourcentages bruts (`% Match`) par des niveaux explicites (`Très compatible`, `Compatible`, `À explorer`) et note méthodologique transparente.
+- **Débouchés & Fiches (`ExploreScreen`, `explore_models.dart`)** : coûts FCFA formatés, badge de fiabilité visible dès la liste, dates françaises, statut partenaire/non-partenaire et section `SOURCES & FIABILITÉ` complète dans chaque fiche.
+- **Chat IA (`ChatScreen`)** : suppression du jargon `0 PII` (`Échanges anonymes`), indicateur `CupertinoActivityIndicator` pendant la génération, bascule automatique sur `/ask/` si le flux SSE revient vide ou échoue, bouton `Réessayer` et support `replace_content`.
+- **Demande de contact (`DossiersScreen`)** : aucune école présélectionnée par défaut, affichage clair `Partenaire` / `Non partenaire`, encadré listant explicitement les données transmises, et parcours parental minoritaire explicite.
+- **Profil (`ProfileScreen`)** : formatage complet FCFA, `N'Djamena`, `Terminale` et dates françaises, et libellé clair `Échanges anonymes avec le Conseiller IA`.

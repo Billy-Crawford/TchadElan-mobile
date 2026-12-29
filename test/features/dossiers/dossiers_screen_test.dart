@@ -132,6 +132,25 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Protection des mineurs (EF-16)'), findsOneWidget);
+    expect(find.text('Données transmises à l’établissement'), findsOneWidget);
+
+    // Sans établissement sélectionné -> message clair
+    await tester.ensureVisible(find.byKey(const Key('contact_submit_button')));
+    await tester.tap(find.byKey(const Key('contact_submit_button')));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Choisis un établissement'),
+      findsOneWidget,
+    );
+
+    // Sélection explicite d'une école (neutre)
+    await tester.ensureVisible(find.byKey(const Key('contact_school_dropdown')));
+    await tester.tap(find.byKey(const Key('contact_school_dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("Université de N'Djamena · Non partenaire").last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Établissement non partenaire'), findsOneWidget);
+
     await tester.enterText(
       find.byKey(const Key('contact_parent_name_field')),
       'Ibrahim Ali',
@@ -229,6 +248,12 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('dossiers_new_request_button')));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const Key('contact_school_dropdown')));
+    await tester.tap(find.byKey(const Key('contact_school_dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ENASTIC · Non partenaire').last);
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('contact_birth_date_field')), findsOneWidget);

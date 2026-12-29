@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/horizon_colors.dart';
+import '../../../core/utils/horizon_formatters.dart';
 import '../../../core/widgets/horizon_card.dart';
 import '../../../core/widgets/horizon_grouped_list.dart';
 import '../../../core/widgets/horizon_sheet_header.dart';
@@ -38,6 +39,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   bool _sending = false;
   String? _loadError;
   String? _sendError;
+  String? _lastFailedQuestion;
 
   @override
   void initState() {
@@ -133,34 +135,75 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     setState(() {
       _sending = true;
       _sendError = null;
+      _lastFailedQuestion = null;
       _messages = [..._messages, userMsg, placeholder];
     });
     _scrollToBottom();
 
+    final repo = ref.read(chatRepositoryProvider);
+    var receivedContent = false;
+    var streamExplicitError = false;
+    String? streamErrorDetail;
+
     try {
-      final repo = ref.read(chatRepositoryProvider);
       await for (final event in repo.askStream(
         conversationId: _conversationId!,
         question: raw,
       )) {
         if (!mounted) return;
+        if (event.type == ChatStreamEventType.delta) {
+          final delta = event.data['text']?.toString() ?? '';
+          if (delta.isNotEmpty) receivedContent = true;
+        } else if (event.type == ChatStreamEventType.error) {
+          streamExplicitError = true;
+          streamErrorDetail = event.data['detail']?.toString();
+        }
         _applyStreamEvent(assistantId, event);
       }
+
+      if (!mounted) return;
+      if (!receivedContent && !streamExplicitError) {
+        final syncRes = await repo.askSync(
+          conversationId: _conversationId!,
+          question: raw,
+        );
+        if (!mounted) return;
+        setState(() {
+          _remainingQuota = syncRes.remainingQuota;
+          _messages = _messages
+              .map((m) => m.id == assistantId ? syncRes.message : m)
+              .toList();
+        });
+      } else if (streamExplicitError) {
+        setState(() {
+          _sendError = streamErrorDetail ?? 'Service IA momentanément indisponible.';
+          _lastFailedQuestion = raw;
+        });
+      }
     } on ApiException catch (e) {
-      HapticFeedback.heavyImpact();
-      if (!mounted) return;
-      setState(() {
-        _sendError = e.message;
-        _messages = _messages.where((m) => m.id != assistantId).toList();
-      });
+      if (e.statusCode == 429 || e.statusCode == 400) {
+        HapticFeedback.heavyImpact();
+        if (!mounted) return;
+        setState(() {
+          _sendError = e.message;
+          _lastFailedQuestion = e.statusCode == 429 ? null : raw;
+          _messages = _messages.where((m) => m.id != assistantId).toList();
+        });
+      } else {
+        await _fallbackSyncAfterStreamError(
+          repo: repo,
+          assistantId: assistantId,
+          rawQuestion: raw,
+          fallbackMessage: e.message,
+        );
+      }
     } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _sendError = 'Connexion interrompue pendant la réponse IA.';
-        _messages = _messages
-            .map((m) => m.id == assistantId ? m.copyWith(isStreaming: false) : m)
-            .toList();
-      });
+      await _fallbackSyncAfterStreamError(
+        repo: repo,
+        assistantId: assistantId,
+        rawQuestion: raw,
+        fallbackMessage: 'Connexion interrompue pendant la réponse IA.',
+      );
     } finally {
       if (mounted) {
         setState(() {
@@ -171,6 +214,45 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         });
         _scrollToBottom();
       }
+    }
+  }
+
+  Future<void> _fallbackSyncAfterStreamError({
+    required ChatRepository repo,
+    required String assistantId,
+    required String rawQuestion,
+    required String fallbackMessage,
+  }) async {
+    try {
+      final syncRes = await repo.askSync(
+        conversationId: _conversationId!,
+        question: rawQuestion,
+      );
+      if (!mounted) return;
+      setState(() {
+        _remainingQuota = syncRes.remainingQuota;
+        _sendError = null;
+        _lastFailedQuestion = null;
+        _messages = _messages
+            .map((m) => m.id == assistantId ? syncRes.message : m)
+            .toList();
+      });
+    } on ApiException catch (syncErr) {
+      HapticFeedback.heavyImpact();
+      if (!mounted) return;
+      setState(() {
+        _sendError = syncErr.message;
+        _lastFailedQuestion = rawQuestion;
+        _messages = _messages.where((m) => m.id != assistantId).toList();
+      });
+    } catch (_) {
+      HapticFeedback.heavyImpact();
+      if (!mounted) return;
+      setState(() {
+        _sendError = fallbackMessage;
+        _lastFailedQuestion = rawQuestion;
+        _messages = _messages.where((m) => m.id != assistantId).toList();
+      });
     }
   }
 
@@ -202,6 +284,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         });
       case ChatStreamEventType.done:
         final quota = event.data['remaining_daily_quota'];
+        final replaceContent = event.data['replace_content']?.toString();
         setState(() {
           if (quota is num) {
             _remainingQuota = quota.toInt();
@@ -210,6 +293,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             if (m.id != assistantId) return m;
             return m.copyWith(
               id: event.data['message_id']?.toString() ?? m.id,
+              content: (replaceContent != null && replaceContent.isNotEmpty)
+                  ? replaceContent
+                  : m.content,
               isRefusal: event.data['is_refusal'] == true,
               flaggedDistress: event.data['flagged_distress'] == true,
               isStreaming: false,
@@ -244,7 +330,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const HorizonSheetHeader(
-                title: 'Sources certifiées RAG',
+                title: 'Sources vérifiées',
                 subtitle: 'Chaque réponse s’appuie uniquement sur ces fiches vérifiées.',
               ),
               const SizedBox(height: 14),
@@ -253,10 +339,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   for (var i = 0; i < citations.length; i++)
                     HorizonGroupedRow(
                       title: citations[i].title,
-                      subtitle:
-                          '${citations[i].sourceLabel} · Vérifiée le ${citations[i].verifiedAt}',
+                      subtitle: () {
+                        final fmtDate = formatFrenchDate(citations[i].verifiedAt);
+                        final dateStr =
+                            fmtDate.isNotEmpty ? fmtDate : citations[i].verifiedAt;
+                        return '${citations[i].sourceLabel} · Vérifiée le $dateStr';
+                      }(),
                       trailing: Text(
-                        citations[i].zone.toUpperCase(),
+                        formatZone(citations[i].zone),
                         style: const TextStyle(
                           color: HorizonColors.textSecondary,
                           fontSize: 11.5,
@@ -309,7 +399,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                           ),
                         ),
                         Text(
-                          'Sources vérifiées · 0 PII',
+                          'Sources vérifiées · Échanges anonymes',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -405,15 +495,33 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             ),
 
             if (_sendError != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                child: Text(
-                  _sendError!,
-                  style: const TextStyle(
-                    color: HorizonColors.errorFg,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w500,
-                  ),
+              Container(
+                width: double.infinity,
+                color: HorizonColors.errorBg,
+                padding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _sendError!,
+                        style: const TextStyle(
+                          color: HorizonColors.errorFg,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    if (_lastFailedQuestion != null) ...[
+                      const SizedBox(width: 8),
+                      TextButton(
+                        key: const Key('chat_retry_send_button'),
+                        onPressed: _sending
+                            ? null
+                            : () => _sendQuestion(_lastFailedQuestion),
+                        child: const Text('Réessayer'),
+                      ),
+                    ],
+                  ],
                 ),
               ),
 
@@ -642,13 +750,22 @@ class _MessageBubble extends StatelessWidget {
                 ),
               ),
             if (message.content.isEmpty && message.isStreaming)
-              const Text(
-                'Recherche dans les fiches vérifiées...',
-                style: TextStyle(
-                  color: HorizonColors.textMuted,
-                  fontSize: 14,
-                  height: 1.42,
-                ),
+              const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CupertinoActivityIndicator(radius: 8),
+                  SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      'Consultation des fiches vérifiées...',
+                      style: TextStyle(
+                        color: HorizonColors.textMuted,
+                        fontSize: 13.5,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
               )
             else
               HorizonSimpleMarkdown(
@@ -667,7 +784,7 @@ class _MessageBubble extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'Sources certifiées RAG (${message.citations.length})',
+                        'Sources vérifiées (${message.citations.length})',
                         style: const TextStyle(
                           color: HorizonColors.primary,
                           fontSize: 12.5,

@@ -139,7 +139,9 @@ void main() {
 
     expect(find.text('Moussa Ali'), findsOneWidget);
     expect(find.text('Lycée Félix Éboué'), findsOneWidget);
-    expect(find.textContaining('12/04/2009'), findsOneWidget);
+    expect(find.textContaining('12 avril 2009'), findsOneWidget);
+    expect(find.text('400 000 FCFA/an'), findsOneWidget);
+    expect(find.textContaining('Terminale'), findsOneWidget);
 
     await tester.dragUntilVisible(
       find.textContaining('Snapshots annuels (EF-15) : 1'),
@@ -148,7 +150,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Profil : I - R'), findsOneWidget);
+    expect(find.textContaining('Complété le 9 décembre 2026'), findsOneWidget);
     expect(find.textContaining('Snapshots annuels (EF-15) : 1'), findsOneWidget);
+    expect(find.text('Échanges anonymes avec le Conseiller IA'), findsOneWidget);
+    expect(find.textContaining('0 PII'), findsNothing);
 
     await tester.dragUntilVisible(
       find.byKey(const Key('profile_edit_button')),

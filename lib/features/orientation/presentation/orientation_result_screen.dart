@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/horizon_colors.dart';
+import '../../../core/utils/horizon_formatters.dart';
 import '../../../core/widgets/horizon_card.dart';
 import '../../../core/widgets/horizon_grouped_list.dart';
 import '../../../core/widgets/horizon_pressable.dart';
@@ -70,6 +71,15 @@ class OrientationResultScreen extends StatelessWidget {
                       height: 1.45,
                     ),
                   ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    compatibilityMethodNote,
+                    style: TextStyle(
+                      color: HorizonColors.textMuted,
+                      fontSize: 12.5,
+                      height: 1.4,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -118,12 +128,11 @@ class OrientationResultScreen extends StatelessWidget {
                         ...result.recommendedPrograms[i].reasons,
                       ].join(' · '),
                       trailing: Text(
-                        '${result.recommendedPrograms[i].matchScore} %',
+                        compatibilityLevel(result.recommendedPrograms[i].matchScore),
                         style: const TextStyle(
                           color: HorizonColors.primary,
                           fontWeight: FontWeight.w700,
-                          fontSize: 13.5,
-                          fontFeatures: [FontFeature.tabularFigures()],
+                          fontSize: 13,
                         ),
                       ),
                       showDivider: i < result.recommendedPrograms.length - 1,

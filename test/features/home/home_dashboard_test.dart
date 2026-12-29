@@ -118,19 +118,20 @@ void main() {
     expect(find.text('75 %'), findsOneWidget);
 
     await tester.dragUntilVisible(
-      find.text('92 % Match'),
+      find.text('Très compatible'),
       find.byType(ListView).first,
       const Offset(0, -250),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('92 % Match'), findsOneWidget);
+    expect(find.text('Très compatible'), findsOneWidget);
     expect(find.text('Génie Civil & BTP'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Génie Civil & BTP'));
     await tester.tap(find.text('Génie Civil & BTP'));
     await tester.pumpAndSettle();
     expect(find.text('Pourquoi cette piste ressort pour toi'), findsOneWidget);
+    expect(find.textContaining('sans garantie d’admission'), findsOneWidget);
   });
 
   testWidgets('HomeScreen recovers from offline error and has zero overflow at 360x640 (1.3x)',

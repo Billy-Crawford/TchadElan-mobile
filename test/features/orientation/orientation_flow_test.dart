@@ -196,9 +196,10 @@ void main() {
 
     // 5. Écran de résultats neutre
     expect(find.text('Classement 100 % neutre'), findsOneWidget);
+    expect(find.textContaining('sans garantie d’admission'), findsOneWidget);
     expect(find.textContaining('Investigateur'), findsOneWidget);
     expect(find.text('Génie Civil & BTP'), findsOneWidget);
-    expect(find.text('85 %'), findsOneWidget);
+    expect(find.text('Très compatible'), findsOneWidget);
   });
 
   testWidgets('Orientation screens render cleanly at 360x640 (1.3x textScaler)',

@@ -66,6 +66,7 @@ class ProgramDetail {
     this.admissionRequirements = '',
     this.keySubjects = const <String>[],
     this.outletsByZone = const <String, String>{},
+    this.sources = const <String>[],
   });
 
   factory ProgramDetail.fromJson(Map<String, dynamic> json) {
@@ -86,6 +87,7 @@ class ProgramDetail {
       admissionRequirements: json['admission_requirements']?.toString() ?? '',
       keySubjects: _toStringList(json['key_subjects']),
       outletsByZone: outlets,
+      sources: _parseSources(json['sources']),
     );
   }
 
@@ -93,6 +95,7 @@ class ProgramDetail {
   final String admissionRequirements;
   final List<String> keySubjects;
   final Map<String, String> outletsByZone;
+  final List<String> sources;
 }
 
 class CareerSummary {
@@ -130,6 +133,7 @@ class CareerDetail {
     this.requiredSkills = const <String>[],
     this.typicalEmployers = const <String>[],
     this.evolutionProspects = '',
+    this.sources = const <String>[],
   });
 
   factory CareerDetail.fromJson(Map<String, dynamic> json) {
@@ -138,6 +142,7 @@ class CareerDetail {
       requiredSkills: _toStringList(json['required_skills']),
       typicalEmployers: _toStringList(json['typical_employers']),
       evolutionProspects: json['evolution_prospects']?.toString() ?? '',
+      sources: _parseSources(json['sources']),
     );
   }
 
@@ -145,6 +150,7 @@ class CareerDetail {
   final List<String> requiredSkills;
   final List<String> typicalEmployers;
   final String evolutionProspects;
+  final List<String> sources;
 }
 
 class SchoolSummary {
@@ -191,6 +197,7 @@ class SchoolDetail {
     this.description = '',
     this.website = '',
     this.admissionDeadlines = '',
+    this.sources = const <String>[],
   });
 
   factory SchoolDetail.fromJson(Map<String, dynamic> json) {
@@ -199,6 +206,7 @@ class SchoolDetail {
       description: json['description']?.toString() ?? '',
       website: json['website']?.toString() ?? '',
       admissionDeadlines: json['admission_deadlines']?.toString() ?? '',
+      sources: _parseSources(json['sources']),
     );
   }
 
@@ -206,9 +214,29 @@ class SchoolDetail {
   final String description;
   final String website;
   final String admissionDeadlines;
+  final List<String> sources;
 }
 
 List<String> _toStringList(dynamic raw) {
   if (raw is! List) return const <String>[];
   return raw.map((e) => e.toString()).toList(growable: false);
+}
+
+List<String> _parseSources(dynamic raw) {
+  if (raw is! List) return const <String>[];
+  final out = <String>[];
+  for (final item in raw) {
+    if (item is String && item.trim().isNotEmpty) {
+      out.add(item.trim());
+    } else if (item is Map) {
+      final label = (item['label'] ?? item['title'] ?? item['name'] ?? '').toString().trim();
+      final url = (item['url'] ?? '').toString().trim();
+      if (label.isNotEmpty) {
+        out.add(url.isNotEmpty ? '$label ($url)' : label);
+      } else if (url.isNotEmpty) {
+        out.add(url);
+      }
+    }
+  }
+  return out;
 }

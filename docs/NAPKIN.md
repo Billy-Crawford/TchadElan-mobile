@@ -20,5 +20,5 @@
 4. **Git** : proposer les commandes `git commit`/`git push`, ne jamais les exécuter automatiquement.
 
 ## 4. État actuel & Prochaine étape
-- **Mobile V1 terminé à 100 % (`7 / 7`)** : Identité TchadElan (logos + launcher icons), Design 2.0, Auth (*Rester connecté*), Onboarding & RIASEC, Dashboard, Chat IA SSE, Débouchés (`EF-18`), Dossiers (`EF-16`/`EF-17` avec saisie `birth_date` inline), Profil évolutif (`EF-15`).
-- **Prochaine étape** : Validation physique complète sur Samsung Galaxy Note 9 puis démarrage du **Web Next.js (`web/`, `V1-WEB-01`)**.
+- **Mobile V1 terminé à 100 % (`7 / 7`)** : Identité TchadElan, Cupertino pur, formatage français unifié (`horizon_formatters.dart`), compatibilité par niveaux + explication, fiches sourcées/fiabilité, Chat IA robuste (repli `/ask/` + retry + zéro jargon), contact neutre sans école présélectionnée et données transmises explicites.
+- **Prochaine étape** : Validation finale avec le CDC v2 (`Chantier 2`), nettoyage maquettes Phase 2 (`Chantier 3`), puis démarrage du **Web Next.js (`web/`, `V1-WEB-01`)**.

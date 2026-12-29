@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/horizon_colors.dart';
+import '../../../core/utils/horizon_formatters.dart';
 import '../../../core/widgets/horizon_card.dart';
 import '../../../core/widgets/horizon_grouped_list.dart';
 import '../../../core/widgets/horizon_pressable.dart';
@@ -61,12 +62,8 @@ class _DashboardContent extends StatelessWidget {
   }
 
   String _gradeLabel(String code) {
-    return switch (code) {
-      'seconde' => 'Seconde',
-      'premiere' => 'Première',
-      'terminale' => 'Terminale',
-      _ => 'Lycéen',
-    };
+    if (code.trim().isEmpty) return 'Lycéen';
+    return formatGradeLevel(code);
   }
 
   String _mobilityLabel(String code) {
@@ -98,12 +95,11 @@ class _DashboardContent extends StatelessWidget {
                 title: program.title,
                 subtitle: program.level.isNotEmpty ? program.level : null,
                 trailing: Text(
-                  '${program.matchScore} % Match',
+                  compatibilityLevel(program.matchScore),
                   style: const TextStyle(
                     color: HorizonColors.primary,
                     fontWeight: FontWeight.w700,
                     fontSize: 13.5,
-                    fontFeatures: [FontFeature.tabularFigures()],
                   ),
                 ),
               ),
@@ -143,6 +139,15 @@ class _DashboardContent extends StatelessWidget {
                     ],
                   ),
                 ),
+              const SizedBox(height: 8),
+              const Text(
+                compatibilityMethodNote,
+                style: TextStyle(
+                  color: HorizonColors.textMuted,
+                  fontSize: 12.5,
+                  height: 1.4,
+                ),
+              ),
               const SizedBox(height: 18),
               ElevatedButton(
                 onPressed: () {
@@ -367,12 +372,11 @@ class _DashboardContent extends StatelessWidget {
                       ? '${programs[i].level} · Voir la fiche'
                       : 'Voir la fiche',
                   trailing: Text(
-                    '${programs[i].matchScore} % Match',
+                    compatibilityLevel(programs[i].matchScore),
                     style: const TextStyle(
                       color: HorizonColors.primary,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      fontFeatures: [FontFeature.tabularFigures()],
                     ),
                   ),
                   showChevron: true,

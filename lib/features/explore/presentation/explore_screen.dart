@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/horizon_colors.dart';
+import '../../../core/utils/horizon_formatters.dart';
 import '../../../core/widgets/horizon_card.dart';
 import '../../../core/widgets/horizon_grouped_list.dart';
 import '../../../core/widgets/horizon_segmented_control.dart';
@@ -111,11 +112,28 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         subtitle: res.data.summary.level,
         fromCache: res.fromCache,
         verifiedAt: res.data.summary.verifiedAt,
+        confidenceLevel: res.data.summary.confidenceLevel,
+        sources: res.data.sources,
         bodyChildren: [
           Text(
             res.data.summary.summary,
             style: Theme.of(context).textTheme.bodyLarge,
           ),
+          if (res.data.summary.costMinFcfa != null) ...[
+            const SizedBox(height: 16),
+            const _DetailLabel('COÛT INDICATIF'),
+            const SizedBox(height: 4),
+            Text(
+              res.data.summary.costMaxFcfa != null &&
+                      res.data.summary.costMaxFcfa! > res.data.summary.costMinFcfa!
+                  ? '${formatFcfa(res.data.summary.costMinFcfa!, perYear: false)} – ${formatFcfa(res.data.summary.costMaxFcfa!)}'
+                  : 'Dès ${formatFcfa(res.data.summary.costMinFcfa!)}',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: HorizonColors.textPrimary,
+                  ),
+            ),
+          ],
           if (res.data.admissionRequirements.isNotEmpty) ...[
             const SizedBox(height: 16),
             const _DetailLabel('CONDITIONS D’ACCÈS'),
@@ -136,12 +154,12 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SizedBox(
-                      width: 64,
+                      width: 72,
                       child: Text(
-                        entry.key.toUpperCase(),
+                        formatZone(entry.key),
                         style: const TextStyle(
                           color: HorizonColors.primary,
-                          fontSize: 11.5,
+                          fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -179,6 +197,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         subtitle: 'Fiche métier vérifiée',
         fromCache: res.fromCache,
         verifiedAt: res.data.summary.verifiedAt,
+        confidenceLevel: res.data.summary.confidenceLevel,
+        sources: res.data.sources,
         bodyChildren: [
           Text(
             res.data.summary.description,
@@ -222,10 +242,24 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       if (!mounted) return;
       _showDetailSheet(
         title: res.data.summary.name,
-        subtitle: '${res.data.summary.city}, ${res.data.summary.country}',
+        subtitle:
+            '${formatCity(res.data.summary.city)}, ${res.data.summary.country}',
         fromCache: res.fromCache,
         verifiedAt: res.data.summary.verifiedAt,
+        confidenceLevel: res.data.summary.confidenceLevel,
+        sources: res.data.sources,
         bodyChildren: [
+          Text(
+            res.data.summary.isPartner
+                ? 'Établissement partenaire · Annuaire neutre'
+                : 'Établissement non partenaire · Annuaire neutre',
+            style: const TextStyle(
+              color: HorizonColors.primary,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 10),
           Text(
             res.data.description.isEmpty
                 ? 'Établissement répertorié dans l’annuaire neutre TchadElan.'
@@ -258,10 +292,23 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     required String subtitle,
     required bool fromCache,
     required String? verifiedAt,
+    required String confidenceLevel,
+    required List<String> sources,
     required List<Widget> bodyChildren,
     required String ctaLabel,
     required VoidCallback onCta,
   }) {
+    final formattedDate = formatFrenchDate(verifiedAt);
+    final reliabilityLabel = formatConfidenceLevel(confidenceLevel);
+    final metaLine = fromCache
+        ? 'Hors-ligne · $reliabilityLabel'
+        : (formattedDate.isNotEmpty
+            ? 'Vérifiée le $formattedDate · $reliabilityLabel'
+            : reliabilityLabel);
+    final sourceItems = sources.isNotEmpty
+        ? sources
+        : const <String>['Référentiel TchadElan vérifié'];
+
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -285,11 +332,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                fromCache
-                    ? 'Enregistrée hors-ligne EF-18'
-                    : (verifiedAt != null && verifiedAt.length >= 10
-                        ? 'Fiche vérifiée le ${verifiedAt.substring(0, 10)}'
-                        : 'Fiche vérifiée'),
+                metaLine,
                 style: const TextStyle(
                   color: HorizonColors.textSecondary,
                   fontSize: 12,
@@ -298,6 +341,17 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               ),
               const SizedBox(height: 14),
               ...bodyChildren,
+              const SizedBox(height: 16),
+              const _DetailLabel('SOURCES & FIABILITÉ'),
+              const SizedBox(height: 4),
+              for (final src in sourceItems)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 3),
+                  child: Text(
+                    '• $src',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ),
               const SizedBox(height: 22),
               ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 50),
@@ -323,7 +377,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final meta = <String>[
       if (program.compatibleSeries.isNotEmpty)
         'Séries ${program.compatibleSeries.join("/")}',
-      if (program.costMinFcfa != null) 'Dès ${program.costMinFcfa} FCFA/an',
+      if (program.costMinFcfa != null)
+        'Dès ${formatFcfa(program.costMinFcfa!)}',
+      formatConfidenceLevel(program.confidenceLevel),
     ].join(' · ');
     if (meta.isEmpty) return program.summary;
     return '${program.summary}\n$meta';
@@ -592,7 +648,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 for (var i = 0; i < _careers.length; i++)
                   HorizonGroupedRow(
                     title: _careers[i].title,
-                    subtitle: _careers[i].description,
+                    subtitle:
+                        '${_careers[i].description}\n${formatConfidenceLevel(_careers[i].confidenceLevel)}',
                     showChevron: true,
                     showDivider: i < _careers.length - 1,
                     onTap: () => _openCareerDetail(_careers[i]),
@@ -616,7 +673,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 for (var i = 0; i < _schools.length; i++)
                   HorizonGroupedRow(
                     title: _schools[i].name,
-                    subtitle: '${_schools[i].city}, ${_schools[i].country}',
+                    subtitle:
+                        '${formatCity(_schools[i].city)}, ${_schools[i].country} · ${_schools[i].isPartner ? "Partenaire" : "Non partenaire"}',
                     showChevron: true,
                     showDivider: i < _schools.length - 1,
                     onTap: () => _openSchoolDetail(_schools[i]),

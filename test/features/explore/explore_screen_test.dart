@@ -79,8 +79,11 @@ void main() {
           'title': 'Génie Civil & BTP',
           'level': 'Licence / Ingénieur',
           'summary': 'Infrastructures, routes et bâtiment au Tchad.',
+          'indicative_cost_min_fcfa': 150000,
+          'confidence_level': 'medium',
           'admission_requirements': 'Bac C ou D requis.',
           'outlets_by_zone': {'tchad': 'Conducteur de travaux, Ingénieur BTP'},
+          'sources': ['Référentiel TchadElan MESRI 2026'],
           'verified_at': '2026-12-09T00:00:00Z',
         }, 200);
       }
@@ -128,12 +131,17 @@ void main() {
     await tester.pump();
     await tester.pumpAndSettle();
 
-    // 1. Filières chargées & ouverture détail -> mise en cache EF-18
+    // 1. Filières chargées (coût formaté + fiabilité) & ouverture détail -> mise en cache EF-18
     expect(find.text('Génie Civil & BTP'), findsOneWidget);
+    expect(find.textContaining('Dès 150 000 FCFA/an'), findsOneWidget);
+    expect(find.textContaining('Fiabilité moyenne'), findsOneWidget);
     await tester.tap(find.text('Génie Civil & BTP'));
     await tester.pumpAndSettle();
-    expect(find.text('TCHAD'), findsOneWidget);
+    expect(find.text('Vérifiée le 9 décembre 2026 · Fiabilité moyenne'), findsOneWidget);
+    expect(find.text('Tchad'), findsAtLeastNWidgets(2));
     expect(find.textContaining('Conducteur de travaux'), findsOneWidget);
+    expect(find.text('SOURCES & FIABILITÉ'), findsOneWidget);
+    expect(find.textContaining('Référentiel TchadElan MESRI 2026'), findsOneWidget);
 
     Navigator.of(tester.element(find.text('CONDITIONS D’ACCÈS'))).pop();
     await tester.pumpAndSettle();
@@ -146,6 +154,7 @@ void main() {
     await tester.tap(find.byKey(const Key('explore_tab_schools')));
     await tester.pumpAndSettle();
     expect(find.text("Université de N'Djamena"), findsOneWidget);
+    expect(find.textContaining('Non partenaire'), findsOneWidget);
     expect(find.textContaining('Annuaire neutre'), findsOneWidget);
 
     // 3. Coupure réseau -> retour sur Filières depuis cache local EF-18

@@ -453,7 +453,7 @@ class _CreateContactSheetState extends ConsumerState<_CreateContactSheet> {
   final _parentEmailCtrl = TextEditingController();
   final _parentPhoneCtrl = TextEditingController();
 
-  late String _selectedSchoolId;
+  String? _selectedSchoolId;
   String? _birthDate;
   bool _studentConsent = false;
   bool _submitting = false;
@@ -462,7 +462,6 @@ class _CreateContactSheetState extends ConsumerState<_CreateContactSheet> {
   @override
   void initState() {
     super.initState();
-    _selectedSchoolId = widget.schools.first.id;
     final p = widget.profile;
     if (p != null) {
       if (p.birthDate != null && p.birthDate!.trim().isNotEmpty) {
@@ -474,6 +473,15 @@ class _CreateContactSheetState extends ConsumerState<_CreateContactSheet> {
         _parentPhoneCtrl.text = p.parentPhoneE164.replaceFirst('+235', '').trim();
       }
     }
+  }
+
+  SchoolSummary? get _selectedSchool {
+    final id = _selectedSchoolId;
+    if (id == null) return null;
+    for (final school in widget.schools) {
+      if (school.id == id) return school;
+    }
+    return null;
   }
 
   bool get _needsBirthDateInput {
@@ -498,6 +506,13 @@ class _CreateContactSheetState extends ConsumerState<_CreateContactSheet> {
   }
 
   Future<void> _submit() async {
+    if (_selectedSchoolId == null || _selectedSchoolId!.isEmpty) {
+      HapticFeedback.heavyImpact();
+      setState(
+        () => _error = 'Choisis un établissement avant d’envoyer ta demande.',
+      );
+      return;
+    }
     if (_birthDate == null || _birthDate!.trim().isEmpty) {
       HapticFeedback.heavyImpact();
       setState(
@@ -534,7 +549,7 @@ class _CreateContactSheetState extends ConsumerState<_CreateContactSheet> {
         ref.invalidate(dashboardDataProvider);
       }
       await ref.read(dossiersRepositoryProvider).createContactRequest(
-            schoolId: _selectedSchoolId,
+            schoolId: _selectedSchoolId!,
             motivationMessage: _motivationCtrl.text,
             studentConsent: _studentConsent,
             parentName: _parentNameCtrl.text,
@@ -588,20 +603,41 @@ class _CreateContactSheetState extends ConsumerState<_CreateContactSheet> {
                 const SizedBox(height: 12),
               ],
               DropdownButtonFormField<String>(
+                key: const Key('contact_school_dropdown'),
                 initialValue: _selectedSchoolId,
                 isExpanded: true,
+                hint: const Text('Choisir un établissement'),
                 decoration: const InputDecoration(labelText: 'Établissement'),
                 items: [
                   for (final school in widget.schools)
                     DropdownMenuItem(
                       value: school.id,
-                      child: Text(school.name, overflow: TextOverflow.ellipsis),
+                      child: Text(
+                        '${school.name} · ${school.isPartner ? "Partenaire" : "Non partenaire"}',
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                 ],
                 onChanged: (val) {
-                  if (val != null) setState(() => _selectedSchoolId = val);
+                  setState(() {
+                    _selectedSchoolId = val;
+                    _error = null;
+                  });
                 },
               ),
+              if (_selectedSchool != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  _selectedSchool!.isPartner
+                      ? 'Établissement partenaire'
+                      : 'Établissement non partenaire (annuaire neutre)',
+                  style: const TextStyle(
+                    color: HorizonColors.primary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
               const SizedBox(height: 12),
               TextField(
                 controller: _motivationCtrl,
@@ -672,7 +708,46 @@ class _CreateContactSheetState extends ConsumerState<_CreateContactSheet> {
                     prefixText: '+235 ',
                   ),
                 ),
+              ] else ...[
+                const SizedBox(height: 12),
+                const Text(
+                  'Statut majeur : aucun accord parental requis (les mineurs suivent une validation parentale par e-mail).',
+                  style: TextStyle(fontSize: 12.5, color: HorizonColors.textSecondary),
+                ),
               ],
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: HorizonColors.surfaceLow,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Données transmises à l’établissement',
+                      style: TextStyle(
+                        color: HorizonColors.textPrimary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    SizedBox(height: 6),
+                    Text(
+                      '• Prénom, nom, classe, série et établissement actuel\n'
+                      '• Adresse e-mail et numéro de téléphone\n'
+                      '• Ton message de motivation (si renseigné)\n'
+                      '• Accord parental par e-mail si tu es mineur',
+                      style: TextStyle(
+                        color: HorizonColors.textSecondary,
+                        fontSize: 12.5,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 12),
               InkWell(
                 borderRadius: BorderRadius.circular(10),
@@ -692,7 +767,7 @@ class _CreateContactSheetState extends ConsumerState<_CreateContactSheet> {
                     ),
                     const Expanded(
                       child: Text(
-                        'J’autorise TchadElan à préparer ma mise en relation.',
+                        'J’ai lu la liste des données transmises et j’autorise TchadElan à contacter cet établissement.',
                         style: TextStyle(fontSize: 13.5),
                       ),
                     ),
