@@ -6,11 +6,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/horizon_colors.dart';
+import '../../../core/theme/theme_mode_provider.dart';
 import '../../../core/utils/horizon_formatters.dart';
 import '../../../core/widgets/horizon_birth_date_field.dart';
 import '../../../core/widgets/horizon_card.dart';
-import '../../../core/widgets/horizon_grouped_list.dart';
+import '../../../core/widgets/horizon_segmented_control.dart';
 import '../../../core/widgets/horizon_sheet_header.dart';
+import '../../../core/widgets/horizon_status_badge.dart';
 import '../../auth/application/auth_session_provider.dart';
 import '../../home/data/dashboard_provider.dart';
 import '../../orientation/domain/orientation_models.dart';
@@ -29,9 +31,9 @@ class ProfileScreen extends ConsumerWidget {
     final updated = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: HorizonColors.surface,
+      backgroundColor: context.palette.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
       builder: (_) => _EditProfileSheet(profile: profile),
     );
@@ -44,9 +46,11 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncBundle = ref.watch(fullProfileProvider);
+    final themeMode = ref.watch(themeModeProvider);
+    final p = context.palette;
 
     return Scaffold(
-      backgroundColor: HorizonColors.canvas,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: asyncBundle.when(
           loading: () => const _ProfileSkeleton(),
@@ -57,11 +61,7 @@ class ProfileScreen extends ConsumerWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      CupertinoIcons.wifi_slash,
-                      size: 36,
-                      color: HorizonColors.errorFg,
-                    ),
+                    Icon(CupertinoIcons.wifi_slash, size: 32, color: p.errorFg),
                     const SizedBox(height: 12),
                     Text(
                       err is ApiException
@@ -86,13 +86,16 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ),
           data: (bundle) => RefreshIndicator(
-            color: HorizonColors.primary,
+            color: p.cobalt,
             onRefresh: () async {
               ref.invalidate(fullProfileProvider);
               await ref.read(fullProfileProvider.future);
             },
             child: _ProfileContent(
               bundle: bundle,
+              themeMode: themeMode,
+              onThemeModeChanged: (mode) =>
+                  ref.read(themeModeProvider.notifier).setThemeMode(mode),
               onEdit: () => _openEditSheet(context, ref, bundle.profile),
               onSignOut: () => ref.read(authSessionProvider.notifier).signOut(),
             ),
@@ -106,68 +109,97 @@ class ProfileScreen extends ConsumerWidget {
 class _ProfileContent extends StatelessWidget {
   const _ProfileContent({
     required this.bundle,
+    required this.themeMode,
+    required this.onThemeModeChanged,
     required this.onEdit,
     required this.onSignOut,
   });
 
   final FullProfileBundle bundle;
+  final ThemeMode themeMode;
+  final ValueChanged<ThemeMode> onThemeModeChanged;
   final VoidCallback onEdit;
   final VoidCallback onSignOut;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final p = context.palette;
     final user = bundle.user;
     final profile = bundle.profile;
-    final fullName = (user?.fullName.isNotEmpty == true) ? user!.fullName : 'Élève TchadElan';
+    final fullName =
+        (user?.fullName.isNotEmpty == true) ? user!.fullName : 'Élève TchadElan';
     final initials = fullName
         .split(' ')
-        .where((p) => p.isNotEmpty)
+        .where((part) => part.isNotEmpty)
         .take(2)
-        .map((p) => p[0].toUpperCase())
+        .map((part) => part[0].toUpperCase())
         .join();
     final pct = profile.completionPercentage.clamp(0, 100);
     final birthAge = computeAgeFromIso(profile.birthDate);
     final formattedBirth = formatFrenchDate(profile.birthDate);
     final birthDateDisplay = formattedBirth.isNotEmpty && birthAge != null
         ? '$formattedBirth ($birthAge ans)'
-        : 'Non renseignée (requise pour les dossiers)';
-    final statusLine = (profile.birthDate == null || profile.birthDate!.trim().isEmpty)
-        ? 'Âge à renseigner · Profil $pct %'
-        : profile.isMinor == false
-            ? 'Majeur · Profil $pct %'
-            : 'Mineur · Accord parental requis · Profil $pct %';
+        : 'À renseigner';
+    final statusBadgeLabel =
+        (profile.birthDate == null || profile.birthDate!.trim().isEmpty)
+            ? 'Âge à renseigner · $pct %'
+            : profile.isMinor == false
+                ? 'Majeur · $pct %'
+                : 'Mineur · $pct %';
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 32),
       children: [
-        Text(
-          'Mon Profil',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: textTheme.headlineSmall,
+        // 1. En-tête Atelier Serif + Modifier
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Text(
+                'Mon Profil',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: atelierSerif(
+                  color: p.ink,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            OutlinedButton.icon(
+              key: const Key('profile_edit_button'),
+              onPressed: onEdit,
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(44, 40),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              ),
+              icon: const Icon(CupertinoIcons.pencil, size: 15),
+              label: const Text('Modifier'),
+            ),
+          ],
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
 
-        // 1. Apple ID-style Flat White Identity Card
+        // 2. Carte identité Atelier
         HorizonCard(
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
               Container(
-                width: 52,
-                height: 52,
+                width: 50,
+                height: 50,
                 alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  color: HorizonColors.primary,
-                  shape: BoxShape.circle,
+                decoration: BoxDecoration(
+                  color: p.ink,
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 child: Text(
                   initials.isEmpty ? 'TE' : initials,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: atelierSerif(
+                    color: p.bg,
+                    fontSize: 17,
                     fontWeight: FontWeight.w700,
-                    fontSize: 18,
                   ),
                 ),
               ),
@@ -178,32 +210,25 @@ class _ProfileContent extends StatelessWidget {
                   children: [
                     Text(
                       fullName,
-                      style: const TextStyle(
-                        color: HorizonColors.textPrimary,
+                      style: atelierSerif(
+                        color: p.ink,
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: -0.3,
                       ),
                     ),
-                    if (user != null && user.email.isNotEmpty)
+                    if (user != null && user.email.isNotEmpty) ...[
+                      const SizedBox(height: 2),
                       Text(
                         user.email,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: HorizonColors.textSecondary,
-                          fontSize: 13,
-                        ),
+                        style: TextStyle(color: p.muted, fontSize: 12.5),
                       ),
-                    const SizedBox(height: 2),
-                    Text(
-                      statusLine,
-                      style: const TextStyle(
-                        color: HorizonColors.textSecondary,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w500,
-                        fontFeatures: [FontFeature.tabularFigures()],
-                      ),
+                    ],
+                    const SizedBox(height: 8),
+                    HorizonStatusBadge(
+                      label: statusBadgeLabel,
+                      kind: HorizonStatusKind.validated,
                     ),
                   ],
                 ),
@@ -211,127 +236,359 @@ class _ProfileContent extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 16),
 
-        // 2. iOS Settings Grouped Section — Parcours & Coordonnées
-        HorizonGroupedSection(
-          title: 'Parcours & Coordonnées',
-          trailing: GestureDetector(
-            key: const Key('profile_edit_button'),
-            onTap: onEdit,
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-              child: Text(
-                'Modifier',
-                style: TextStyle(
-                  color: HorizonColors.primary,
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
+        // 3. Sélecteur de thème Clair / Sombre / Système
+        Text(
+          'APPARENCE',
+          style: TextStyle(
+            color: p.muted,
+            fontSize: 10.5,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.9,
           ),
-          children: [
-            HorizonGroupedRow(
-              title: 'Date de naissance',
-              subtitle: birthDateDisplay,
+        ),
+        const SizedBox(height: 8),
+        HorizonSegmentedControl<ThemeMode>(
+          selectedValue: themeMode,
+          onChanged: onThemeModeChanged,
+          segments: const [
+            HorizonSegment(
+              itemKey: Key('theme_mode_system'),
+              value: ThemeMode.system,
+              label: 'Système',
             ),
-            HorizonGroupedRow(
-              title: 'Établissement',
-              subtitle: profile.schoolName.isEmpty ? 'Non renseigné' : profile.schoolName,
+            HorizonSegment(
+              itemKey: Key('theme_mode_light'),
+              value: ThemeMode.light,
+              label: 'Clair',
             ),
-            HorizonGroupedRow(
-              title: 'Ville',
-              subtitle: profile.city.isEmpty
-                  ? 'Non renseignée'
-                  : formatCity(profile.city),
+            HorizonSegment(
+              itemKey: Key('theme_mode_dark'),
+              value: ThemeMode.dark,
+              label: 'Sombre',
             ),
-            HorizonGroupedRow(
-              title: 'Classe & Série',
-              subtitle: '${formatGradeLevel(profile.gradeLevel)} · '
-                  '${profile.series.isEmpty ? "-" : "Série ${profile.series}"}',
-            ),
-            HorizonGroupedRow(
-              title: 'Budget max',
-              subtitle: profile.budgetMaxFcfa == null
-                  ? 'Non défini'
-                  : formatFcfa(profile.budgetMaxFcfa!),
-              showDivider:
-                  profile.parentName.isNotEmpty || profile.parentEmail.isNotEmpty,
-            ),
-            if (profile.parentName.isNotEmpty || profile.parentEmail.isNotEmpty)
-              HorizonGroupedRow(
-                title: 'Parent / Tuteur',
-                subtitle: '${profile.parentName} (${profile.parentEmail})',
-                showDivider: false,
-              ),
           ],
         ),
+        const SizedBox(height: 18),
+
+        // 4. Grille Bento 2×2 pour le parcours scolaire
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: _MetricCell(
+                label: 'CLASSE & SÉRIE',
+                value:
+                    '${formatGradeLevel(profile.gradeLevel)} · ${profile.series.isEmpty ? "-" : "Série ${profile.series}"}',
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _MetricCell(
+                label: 'BUDGET MAX',
+                value: profile.budgetMaxFcfa == null
+                    ? 'Non défini'
+                    : formatFcfa(profile.budgetMaxFcfa!),
+                tabular: true,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: _MetricCell(
+                label: 'VILLE',
+                value: profile.city.isEmpty
+                    ? 'Non renseignée'
+                    : formatCity(profile.city),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _MetricCell(
+                label: 'NAISSANCE',
+                value: birthDateDisplay,
+                tabular: true,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        _MetricCell(
+          label: 'ÉTABLISSEMENT ACTUEL',
+          value: profile.schoolName.isEmpty ? 'Non renseigné' : profile.schoolName,
+        ),
+        if (profile.parentName.isNotEmpty || profile.parentEmail.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          _MetricCell(
+            label: 'PARENT / TUTEUR',
+            value: '${profile.parentName} (${profile.parentEmail})',
+          ),
+        ],
         const SizedBox(height: 22),
 
-        // 3. Historique RIASEC
-        HorizonGroupedSection(
-          title: 'Historique RIASEC (${bundle.sessions.length})',
-          children: [
-            if (bundle.sessions.isEmpty)
-              const HorizonGroupedRow(
-                title: 'Aucun test RIASEC enregistré',
-                subtitle: 'Lance le questionnaire depuis l’accueil.',
-                showDivider: false,
-              )
-            else ...[
-              for (var i = 0; i < bundle.sessions.take(5).length; i++)
-                HorizonGroupedRow(
-                  title: 'Profil : ${bundle.sessions[i].topCodes.join(" - ")}',
-                  subtitle: () {
-                    final d = formatFrenchDate(bundle.sessions[i].completedAt);
-                    return d.isNotEmpty ? 'Complété le $d' : 'Session enregistrée';
-                  }(),
-                  showChevron: true,
-                  showDivider: i < bundle.sessions.take(5).length - 1 ||
-                      bundle.snapshots.isNotEmpty,
-                  onTap: () => context.push(
-                    '/orientation/result',
-                    extra: bundle.sessions[i],
+        // 5. Timeline verticale Historique RIASEC
+        Text(
+          'HISTORIQUE RIASEC (${bundle.sessions.length})',
+          style: TextStyle(
+            color: p.muted,
+            fontSize: 10.5,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.9,
+          ),
+        ),
+        const SizedBox(height: 10),
+        if (bundle.sessions.isEmpty && bundle.snapshots.isEmpty)
+          HorizonCard(
+            tonal: true,
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Aucun test RIASEC enregistré',
+                  style: TextStyle(
+                    color: p.ink,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-            ],
-            if (bundle.snapshots.isNotEmpty)
-              HorizonGroupedRow(
-                title: 'Snapshots annuels (EF-15) : ${bundle.snapshots.length}',
-                showDivider: false,
-              ),
-          ],
-        ),
-        const SizedBox(height: 22),
-
-        // 4. Confidentialité
-        const HorizonGroupedSection(
-          title: 'Confidentialité',
-          children: [
-            HorizonGroupedRow(
-              title: 'Échanges anonymes avec le Conseiller IA',
-              subtitle:
-                  'Ton nom, e-mail et téléphone ne sont jamais transmis au modèle Gemini.',
-              showDivider: false,
+                const SizedBox(height: 4),
+                Text(
+                  'Lance le questionnaire depuis ton carnet d’accueil.',
+                  style: TextStyle(color: p.muted, fontSize: 13),
+                ),
+              ],
             ),
-          ],
-        ),
+          )
+        else
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: p.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: p.line, width: 1),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < bundle.sessions.take(5).length; i++)
+                  _TimelineSessionItem(
+                    session: bundle.sessions[i],
+                    isLast: i == bundle.sessions.take(5).length - 1 &&
+                        bundle.snapshots.isEmpty,
+                    onTap: () => context.push(
+                      '/orientation/result',
+                      extra: bundle.sessions[i],
+                    ),
+                  ),
+                if (bundle.snapshots.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: p.surfaceSubtle,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: p.line, width: 1),
+                      ),
+                      child: Text(
+                        'Snapshots annuels (EF-15) : ${bundle.snapshots.length}',
+                        style: TextStyle(
+                          color: p.ink,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         const SizedBox(height: 20),
 
-        // 5. Standalone iOS Sign Out Cell
-        HorizonGroupedSection(
+        // 6. Confidentialité
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: p.surfaceSubtle,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: p.line, width: 1),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Échanges anonymes avec le Conseiller IA',
+                style: TextStyle(
+                  color: p.ink,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Ton nom, e-mail et téléphone ne sont jamais transmis au modèle Gemini.',
+                style: TextStyle(color: p.muted, fontSize: 12.5, height: 1.4),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+
+        // 7. Déconnexion compacte contour rouge fin
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            key: const Key('profile_sign_out_button'),
+            onPressed: onSignOut,
+            style: OutlinedButton.styleFrom(
+              backgroundColor: p.errorBg,
+              foregroundColor: p.errorFg,
+              side: BorderSide(color: p.errorFg, width: 1),
+            ),
+            icon: const Icon(CupertinoIcons.square_arrow_right, size: 16),
+            label: const Text('Se déconnecter'),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MetricCell extends StatelessWidget {
+  const _MetricCell({
+    required this.label,
+    required this.value,
+    this.tabular = false,
+  });
+
+  final String label;
+  final String value;
+  final bool tabular;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: p.line, width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              color: p.muted,
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.9,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            value,
+            style: TextStyle(
+              color: p.ink,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.15,
+              fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TimelineSessionItem extends StatelessWidget {
+  const _TimelineSessionItem({
+    required this.session,
+    required this.isLast,
+    required this.onTap,
+  });
+
+  final OrientationSessionResult session;
+  final bool isLast;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final d = formatFrenchDate(session.completedAt);
+    final subtitle = d.isNotEmpty ? 'Complété le $d' : 'Session enregistrée';
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            HorizonGroupedRow(
-              key: const Key('profile_sign_out_button'),
-              title: 'Se déconnecter',
-              destructive: true,
-              showDivider: false,
-              onTap: onSignOut,
+            Column(
+              children: [
+                Container(
+                  width: 10,
+                  height: 10,
+                  margin: const EdgeInsets.only(top: 4),
+                  decoration: BoxDecoration(
+                    color: p.cobalt,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                if (!isLast)
+                  Container(
+                    width: 1.5,
+                    height: 28,
+                    margin: const EdgeInsets.only(top: 4),
+                    color: p.line,
+                  ),
+              ],
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Profil : ${session.topCodes.join(" - ")}',
+                    style: atelierSerif(
+                      color: p.ink,
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: TextStyle(color: p.muted, fontSize: 12.5),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Icon(Icons.north_east_rounded, size: 15, color: p.muted),
             ),
           ],
         ),
-      ],
+      ),
     );
   }
 }
@@ -417,6 +674,8 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SafeArea(
@@ -435,13 +694,14 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: HorizonColors.errorBg,
+                    color: p.errorBg,
                     borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: p.errorBorder),
                   ),
                   child: Text(
                     _error!,
-                    style: const TextStyle(
-                      color: HorizonColors.errorFg,
+                    style: TextStyle(
+                      color: p.errorFg,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -483,25 +743,19 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
                 decoration: const InputDecoration(labelText: 'E-mail parent / tuteur'),
               ),
               const SizedBox(height: 16),
-              ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 50),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    key: const Key('profile_edit_save_button'),
-                    onPressed: _saving ? null : _save,
-                    child: _saving
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Text('Enregistrer'),
-                  ),
-                ),
+              ElevatedButton(
+                key: const Key('profile_edit_save_button'),
+                onPressed: _saving ? null : _save,
+                child: _saving
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Text('Enregistrer'),
               ),
             ],
           ),
@@ -516,22 +770,25 @@ class _ProfileSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       children: [
         Container(
           height: 88,
           decoration: BoxDecoration(
-            color: HorizonColors.surface,
-            borderRadius: BorderRadius.circular(14),
+            color: p.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: p.line),
           ),
         ),
         const SizedBox(height: 16),
         Container(
-          height: 210,
+          height: 180,
           decoration: BoxDecoration(
-            color: HorizonColors.surface,
-            borderRadius: BorderRadius.circular(12),
+            color: p.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: p.line),
           ),
         ),
       ],

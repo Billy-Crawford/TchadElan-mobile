@@ -98,7 +98,8 @@ void main() {
     expect(find.byKey(const Key('nav_tab_0')), findsNothing);
   });
 
-  testWidgets('authenticated user sees 5-tab N Djamena Horizon bottom bar and switches tabs',
+  testWidgets(
+      'authenticated user uses Atelier dock (Menu sheet + direct AI pill), switches theme, and signs out',
       (tester) async {
     final tokenStorage = InMemoryTokenStorage();
     await tokenStorage.saveTokens(access: 'jwt-access', refresh: 'jwt-refresh');
@@ -121,27 +122,44 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('TchadElan'), findsOneWidget);
-    for (final label in ['Accueil', 'Chat IA', 'Débouchés', 'Dossiers', 'Profil']) {
-      expect(find.text(label), findsOneWidget);
-    }
+    expect(find.byKey(const Key('atelier_menu_button')), findsOneWidget);
+    expect(find.byKey(const Key('atelier_chat_toggle_button')), findsOneWidget);
     expect(find.byKey(const Key('active_nav_amber_dot')), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('nav_tab_1')));
+    // Accès direct au Conseiller IA depuis la pilule Atelier
+    await tester.tap(find.byKey(const Key('atelier_chat_toggle_button')));
     await tester.pumpAndSettle();
     expect(find.text('Conseiller IA'), findsOneWidget);
+    expect(find.text('Retour au carnet'), findsOneWidget);
 
+    // Ouvrir le Menu Atelier -> Débouchés
+    await tester.tap(find.byKey(const Key('atelier_menu_button')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('nav_tab_2')));
     await tester.pumpAndSettle();
     expect(find.text('Débouchés & Fiches'), findsOneWidget);
 
+    // Ouvrir le Menu Atelier -> Dossiers
+    await tester.tap(find.byKey(const Key('atelier_menu_button')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('nav_tab_3')));
     await tester.pumpAndSettle();
     expect(find.text('Mes Dossiers'), findsOneWidget);
 
+    // Ouvrir le Menu Atelier -> Profil
+    await tester.tap(find.byKey(const Key('atelier_menu_button')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('nav_tab_4')));
     await tester.pumpAndSettle();
     expect(find.text('Mon Profil'), findsOneWidget);
 
+    // Basculer le thème en mode Sombre depuis le Profil
+    await tester.tap(find.byKey(const Key('theme_mode_dark')));
+    await tester.pumpAndSettle();
+    final materialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(materialApp.themeMode, ThemeMode.dark);
+
+    // Déconnexion
     await tester.dragUntilVisible(
       find.byKey(const Key('profile_sign_out_button')),
       find.byType(ListView).last,

@@ -332,74 +332,79 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   void _openCitationsSheet(List<ChatCitation> citations) {
     HapticFeedback.selectionClick();
+    final p = context.palette;
+
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: HorizonColors.surface,
+      backgroundColor: p.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const HorizonSheetHeader(
-                title: 'Sources vérifiées',
-                subtitle: 'Chaque réponse s’appuie uniquement sur ces fiches vérifiées.',
-              ),
-              const SizedBox(height: 14),
-              HorizonGroupedSection(
-                children: [
-                  for (var i = 0; i < citations.length; i++)
-                    HorizonGroupedRow(
-                      title: citations[i].title,
-                      subtitle: () {
-                        final fmtDate = formatFrenchDate(citations[i].verifiedAt);
-                        final dateStr =
-                            fmtDate.isNotEmpty ? fmtDate : citations[i].verifiedAt;
-                        return '${citations[i].sourceLabel} · Vérifiée le $dateStr';
-                      }(),
-                      trailing: Text(
-                        formatZone(citations[i].zone),
-                        style: const TextStyle(
-                          color: HorizonColors.textSecondary,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
+      builder: (ctx) {
+        final mp = ctx.palette;
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const HorizonSheetHeader(
+                  title: 'Sources vérifiées',
+                  subtitle: 'Chaque réponse s’appuie uniquement sur ces fiches vérifiées.',
+                ),
+                const SizedBox(height: 14),
+                HorizonGroupedSection(
+                  children: [
+                    for (var i = 0; i < citations.length; i++)
+                      HorizonGroupedRow(
+                        title: citations[i].title,
+                        subtitle: () {
+                          final fmtDate = formatFrenchDate(citations[i].verifiedAt);
+                          final dateStr =
+                              fmtDate.isNotEmpty ? fmtDate : citations[i].verifiedAt;
+                          return '${citations[i].sourceLabel} · Vérifiée le $dateStr';
+                        }(),
+                        trailing: Text(
+                          formatZone(citations[i].zone),
+                          style: TextStyle(
+                            color: mp.muted,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
+                        showDivider: i < citations.length - 1,
                       ),
-                      showDivider: i < citations.length - 1,
-                    ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+
     return Scaffold(
-      backgroundColor: HorizonColors.surface,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
-            // Minimal iOS Top Navigation Bar
+            // En-tête Atelier Serif
             Container(
-              padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
-              decoration: const BoxDecoration(
-                color: HorizonColors.surface,
-                border: Border(
-                  bottom: BorderSide(color: HorizonColors.cardBorder, width: 0.5),
-                ),
+              padding: const EdgeInsets.fromLTRB(20, 12, 16, 12),
+              decoration: BoxDecoration(
+                color: p.bg,
+                border: Border(bottom: BorderSide(color: p.line, width: 1)),
               ),
               child: Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
@@ -408,52 +413,66 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                           'Conseiller IA',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: HorizonColors.textPrimary,
-                            fontSize: 17,
+                          style: atelierSerif(
+                            color: p.ink,
+                            fontSize: 21,
                             fontWeight: FontWeight.w700,
-                            letterSpacing: -0.3,
                           ),
                         ),
+                        const SizedBox(height: 1),
                         Text(
                           'Sources vérifiées · Échanges anonymes',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: HorizonColors.textSecondary,
-                            fontSize: 12,
-                          ),
+                          style: TextStyle(color: p.muted, fontSize: 12),
                         ),
                       ],
                     ),
                   ),
                   if (_remainingQuota != null) ...[
-                    Text(
-                      '$_remainingQuota/20',
-                      style: const TextStyle(
-                        color: HorizonColors.textSecondary,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        fontFeatures: [FontFeature.tabularFigures()],
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: p.surface,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: p.line, width: 1),
+                      ),
+                      child: Text(
+                        '$_remainingQuota/20',
+                        style: TextStyle(
+                          color: p.muted,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: 8),
                   ],
-                  IconButton(
-                    key: const Key('chat_new_conversation_button'),
-                    tooltip: 'Nouvelle discussion',
-                    onPressed: _sending ? null : () => _bootstrapConversation(forceNew: true),
-                    icon: const Icon(
-                      CupertinoIcons.square_pencil,
-                      color: HorizonColors.primary,
-                      size: 22,
+                  SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: IconButton(
+                      key: const Key('chat_new_conversation_button'),
+                      tooltip: 'Nouvelle discussion',
+                      onPressed:
+                          _sending ? null : () => _bootstrapConversation(forceNew: true),
+                      style: IconButton.styleFrom(
+                        backgroundColor: p.surface,
+                        foregroundColor: p.ink,
+                        side: BorderSide(color: p.lineStrong, width: 1),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      icon: const Icon(CupertinoIcons.square_pencil, size: 18),
                     ),
                   ),
                 ],
               ),
             ),
 
-            // Feed / Loading / Error / Empty
+            // Fil éditorial
             Expanded(
               child: _loading
                   ? const _ChatSkeleton()
@@ -465,10 +484,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     CupertinoIcons.wifi_slash,
-                                    size: 36,
-                                    color: HorizonColors.errorFg,
+                                    size: 32,
+                                    color: p.errorFg,
                                   ),
                                   const SizedBox(height: 12),
                                   Text(_loadError!, textAlign: TextAlign.center),
@@ -482,47 +501,45 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                             ),
                           ),
                         )
-                      : Container(
-                          color: _messages.isEmpty
-                              ? HorizonColors.canvas
-                              : HorizonColors.surface,
-                          child: ListView(
-                            controller: _scrollCtrl,
-                            keyboardDismissBehavior:
-                                ScrollViewKeyboardDismissBehavior.onDrag,
-                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-                            children: [
-                              if (_messages.isEmpty)
-                                _AiWelcomeView(
-                                  sending: _sending,
-                                  onSelectPrompt: _sendQuestion,
-                                ),
-                              for (final msg in _messages) ...[
-                                _MessageBubble(
-                                  message: msg,
-                                  onOpenCitations: msg.citations.isNotEmpty
-                                      ? () => _openCitationsSheet(msg.citations)
-                                      : null,
-                                ),
-                                const SizedBox(height: 10),
-                              ],
+                      : ListView(
+                          controller: _scrollCtrl,
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+                          children: [
+                            if (_messages.isEmpty)
+                              _AiWelcomeView(
+                                sending: _sending,
+                                onSelectPrompt: _sendQuestion,
+                              ),
+                            for (final msg in _messages) ...[
+                              _AtelierTurn(
+                                message: msg,
+                                onOpenCitations: msg.citations.isNotEmpty
+                                    ? () => _openCitationsSheet(msg.citations)
+                                    : null,
+                              ),
+                              const SizedBox(height: 16),
                             ],
-                          ),
+                          ],
                         ),
             ),
 
             if (_sendError != null)
               Container(
                 width: double.infinity,
-                color: HorizonColors.errorBg,
+                decoration: BoxDecoration(
+                  color: p.errorBg,
+                  border: Border(top: BorderSide(color: p.errorBorder, width: 1)),
+                ),
                 padding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
                 child: Row(
                   children: [
                     Expanded(
                       child: Text(
                         _sendError!,
-                        style: const TextStyle(
-                          color: HorizonColors.errorFg,
+                        style: TextStyle(
+                          color: p.errorFg,
                           fontSize: 12.5,
                           fontWeight: FontWeight.w500,
                         ),
@@ -530,11 +547,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     ),
                     if (_lastFailedQuestion != null) ...[
                       const SizedBox(width: 8),
-                      TextButton(
+                      OutlinedButton(
                         key: const Key('chat_retry_send_button'),
                         onPressed: _sending
                             ? null
                             : () => _submitQuestion(_lastFailedQuestion, isRetry: true),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(44, 36),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          backgroundColor: p.surface,
+                          foregroundColor: p.errorFg,
+                          side: BorderSide(color: p.errorFg, width: 1),
+                        ),
                         child: const Text('Réessayer'),
                       ),
                     ],
@@ -542,14 +566,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 ),
               ),
 
-            // Clean iMessage Composer Bar
+            // Compositeur Atelier
             Container(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-              decoration: const BoxDecoration(
-                color: HorizonColors.surface,
-                border: Border(
-                  top: BorderSide(color: HorizonColors.cardBorder, width: 0.5),
-                ),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              decoration: BoxDecoration(
+                color: p.bg,
+                border: Border(top: BorderSide(color: p.line, width: 1)),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -563,45 +585,44 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       textInputAction: TextInputAction.send,
                       onSubmitted: (_) => _sendQuestion(),
                       decoration: InputDecoration(
-                        hintText: 'Pose ta question d’orientation...',
+                        hintText: 'Poser une question…',
                         filled: true,
-                        fillColor: HorizonColors.surfaceLow,
+                        fillColor: p.surface,
                         contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
+                          horizontal: 14,
                           vertical: 11,
                         ),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(22),
-                          borderSide: BorderSide.none,
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide(color: p.line, width: 1),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(22),
-                          borderSide: BorderSide.none,
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide(color: p.line, width: 1),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(22),
-                          borderSide: const BorderSide(
-                            color: HorizonColors.primary,
-                            width: 1.2,
-                          ),
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide(color: p.cobalt, width: 1.5),
                         ),
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   SizedBox(
-                    width: 48,
-                    height: 48,
+                    width: 44,
+                    height: 44,
                     child: IconButton(
                       key: const Key('chat_send_button'),
                       onPressed: _sending || _loadError != null
                           ? null
                           : () => _sendQuestion(),
                       style: IconButton.styleFrom(
-                        backgroundColor: HorizonColors.primary,
-                        disabledBackgroundColor: HorizonColors.surfaceContainer,
+                        backgroundColor: p.cobalt,
+                        disabledBackgroundColor: p.surfaceSubtle,
                         foregroundColor: Colors.white,
-                        shape: const CircleBorder(),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                       icon: _sending
                           ? const SizedBox(
@@ -612,7 +633,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                 color: Colors.white,
                               ),
                             )
-                          : const Icon(CupertinoIcons.arrow_up, size: 20),
+                          : const Icon(Icons.arrow_upward_rounded, size: 19),
                     ),
                   ),
                 ],
@@ -636,59 +657,89 @@ class _AiWelcomeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 12),
-        Center(
-          child: Image.asset(
-            'assets/images/icon_tchadelan.png',
-            width: 36,
-            height: 36,
-            fit: BoxFit.contain,
-          ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            Image.asset(
+              'assets/images/icon_tchadelan.png',
+              width: 28,
+              height: 28,
+              fit: BoxFit.contain,
+            ),
+            const SizedBox(width: 10),
+            const Expanded(
+              child: HorizonIndexTag(
+                index: 'RAG',
+                label: 'BASE VÉRIFIÉE',
+                accentDot: true,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 12),
-        const Text(
+        const SizedBox(height: 14),
+        Text(
           'Salam ! Comment puis-je t’aider ?',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: HorizonColors.textPrimary,
-            fontSize: 18,
+          style: atelierSerif(
+            color: p.ink,
+            fontSize: 23,
             fontWeight: FontWeight.w700,
-            letterSpacing: -0.3,
+            height: 1.22,
           ),
         ),
         const SizedBox(height: 6),
-        const Text(
-          'Réponses fondées uniquement sur nos fiches vérifiées (Tchad, Afrique et Europe).',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: HorizonColors.textSecondary,
-            fontSize: 13.5,
-            height: 1.4,
-          ),
+        Text(
+          'Chaque réponse cite les fiches vérifiées (Tchad, Afrique et Europe). Si l’information manque, la question est transmise à l’équipe.',
+          style: TextStyle(color: p.muted, fontSize: 13.5, height: 1.44),
         ),
         const SizedBox(height: 20),
-        HorizonGroupedSection(
-          title: 'Exemples de questions',
-          children: [
-            for (var i = 0; i < _quickPrompts.length; i++)
-              HorizonGroupedRow(
-                title: _quickPrompts[i],
-                showChevron: true,
-                showDivider: i < _quickPrompts.length - 1,
-                onTap: sending ? null : () => onSelectPrompt(_quickPrompts[i]),
-              ),
-          ],
+        Text(
+          'QUESTIONS FRÉQUENTES',
+          style: TextStyle(
+            color: p.muted,
+            fontSize: 10.5,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.9,
+          ),
         ),
+        const SizedBox(height: 8),
+        for (var i = 0; i < _quickPrompts.length; i++)
+          InkWell(
+            onTap: sending ? null : () => onSelectPrompt(_quickPrompts[i]),
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 13),
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: p.line, width: 1)),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _quickPrompts[i],
+                      style: atelierSerif(
+                        color: p.ink,
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(Icons.north_east_rounded, size: 15, color: p.cobalt),
+                ],
+              ),
+            ),
+          ),
       ],
     );
   }
 }
 
-class _MessageBubble extends StatelessWidget {
-  const _MessageBubble({
+class _AtelierTurn extends StatelessWidget {
+  const _AtelierTurn({
     required this.message,
     this.onOpenCitations,
   });
@@ -698,132 +749,146 @@ class _MessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+
     if (message.isUser) {
-      return Align(
-        alignment: Alignment.centerRight,
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 290),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: const BoxDecoration(
-            color: HorizonColors.primary,
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(18),
-              topRight: Radius.circular(18),
-              bottomLeft: Radius.circular(18),
-              bottomRight: Radius.circular(4),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'TOI',
+            style: TextStyle(
+              color: p.muted,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.9,
             ),
           ),
-          child: Text(
+          const SizedBox(height: 4),
+          Text(
             message.content,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 14.5,
-              height: 1.42,
+            style: atelierSerif(
+              color: p.ink,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              height: 1.28,
             ),
           ),
-        ),
+        ],
       );
     }
 
-    final bubble = Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 320),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-        decoration: const BoxDecoration(
-          color: HorizonColors.surfaceLow,
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(18),
-            topRight: Radius.circular(18),
-            bottomLeft: Radius.circular(4),
-            bottomRight: Radius.circular(18),
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (message.flaggedDistress)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 6),
-                child: Text(
-                  'Soutien prioritaire · Parle à un adulte de confiance',
-                  style: TextStyle(
-                    color: HorizonColors.warningFg,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
+    final headerColor = (message.flaggedDistress || message.isRefusal)
+        ? p.ochre
+        : p.sage;
+
+    final card = Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: p.line, width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                message.flaggedDistress
+                    ? 'SOUTIEN PRIORITAIRE'
+                    : message.isRefusal
+                        ? 'HORS BASE VÉRIFIÉE'
+                        : 'RÉPONSE VÉRIFIÉE',
+                style: TextStyle(
+                  color: headerColor,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.9,
                 ),
               ),
-            if (message.isRefusal)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 6),
-                child: Text(
-                  'Hors base vérifiée · Transmis à l’équipe EF-23',
-                  style: TextStyle(
-                    color: HorizonColors.primary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            if (message.content.isEmpty && message.isStreaming)
-              const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CupertinoActivityIndicator(radius: 8),
-                  SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      'Consultation des fiches vérifiées...',
-                      style: TextStyle(
-                        color: HorizonColors.textMuted,
-                        fontSize: 13.5,
-                        height: 1.4,
-                      ),
+              if (message.isRefusal) ...[
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    '· Transmis à l’équipe EF-23',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: p.warningFg,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                ],
-              )
-            else
-              HorizonSimpleMarkdown(
-                data: message.content,
-                textColor: HorizonColors.textPrimary,
-                fontSize: 14.5,
-              ),
-            if (onOpenCitations != null) ...[
-              const SizedBox(height: 10),
-              const Divider(height: 0.5, thickness: 0.5, color: HorizonColors.neutralBorder),
-              const SizedBox(height: 8),
-              InkWell(
-                key: Key('chat_citations_button_${message.id}'),
-                onTap: onOpenCitations,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Sources vérifiées (${message.citations.length})',
-                        style: const TextStyle(
-                          color: HorizonColors.primary,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    const Icon(
-                      CupertinoIcons.chevron_right,
-                      size: 14,
-                      color: HorizonColors.primary,
-                    ),
-                  ],
                 ),
-              ),
+              ],
             ],
+          ),
+          if (message.flaggedDistress) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Parle à un adulte de confiance ou un proche dès maintenant.',
+              style: TextStyle(
+                color: p.warningFg,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ],
-        ),
+          const SizedBox(height: 8),
+          if (message.content.isEmpty && message.isStreaming)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const CupertinoActivityIndicator(radius: 8),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    'Consultation des fiches vérifiées...',
+                    style: TextStyle(
+                      color: p.muted,
+                      fontSize: 13.5,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
+            )
+          else
+            HorizonSimpleMarkdown(
+              data: message.content,
+              textColor: p.ink,
+              fontSize: 14.5,
+            ),
+          if (onOpenCitations != null) ...[
+            const SizedBox(height: 12),
+            Divider(height: 1, thickness: 1, color: p.line),
+            const SizedBox(height: 10),
+            InkWell(
+              key: Key('chat_citations_button_${message.id}'),
+              onTap: onOpenCitations,
+              borderRadius: BorderRadius.circular(8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Voir les ${message.citations.length} fiches sources',
+                      style: TextStyle(
+                        color: p.cobalt,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  Icon(Icons.north_east_rounded, size: 14, color: p.cobalt),
+                ],
+              ),
+            ),
+          ],
+        ],
       ),
     );
 
-    return message.isStreaming ? RepaintBoundary(child: bubble) : bubble;
+    return message.isStreaming ? RepaintBoundary(child: card) : card;
   }
 }
 
@@ -832,26 +897,25 @@ class _ChatSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       children: [
         Container(
-          height: 68,
+          height: 24,
+          width: 200,
           decoration: BoxDecoration(
-            color: HorizonColors.surfaceLow,
-            borderRadius: BorderRadius.circular(14),
+            color: p.surfaceSubtle,
+            borderRadius: BorderRadius.circular(8),
           ),
         ),
-        const SizedBox(height: 12),
-        Align(
-          alignment: Alignment.centerRight,
-          child: Container(
-            width: 190,
-            height: 44,
-            decoration: BoxDecoration(
-              color: HorizonColors.surfaceContainer,
-              borderRadius: BorderRadius.circular(16),
-            ),
+        const SizedBox(height: 14),
+        Container(
+          height: 110,
+          decoration: BoxDecoration(
+            color: p.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: p.line),
           ),
         ),
       ],

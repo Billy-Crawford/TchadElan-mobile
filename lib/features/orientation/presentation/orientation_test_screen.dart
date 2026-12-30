@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/horizon_colors.dart';
 import '../../../core/widgets/horizon_card.dart';
-import '../../../core/widgets/horizon_grouped_list.dart';
 import '../../../core/widgets/horizon_pressable.dart';
 import '../data/orientation_repository.dart';
 import '../domain/orientation_models.dart';
@@ -89,9 +88,11 @@ class _OrientationTestScreenState extends ConsumerState<OrientationTestScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
+      backgroundColor: p.bg,
       appBar: AppBar(title: const Text('Test d’orientation')),
       body: SafeArea(
         child: _loading
@@ -104,11 +105,7 @@ class _OrientationTestScreenState extends ConsumerState<OrientationTestScreen> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
-                              Icons.wifi_off_rounded,
-                              size: 40,
-                              color: HorizonColors.errorFg,
-                            ),
+                            Icon(Icons.wifi_off_rounded, size: 36, color: p.errorFg),
                             const SizedBox(height: 12),
                             Text(_loadError!, textAlign: TextAlign.center),
                             const SizedBox(height: 16),
@@ -143,12 +140,13 @@ class _OrientationTestScreenState extends ConsumerState<OrientationTestScreen> {
                           ),
                         ),
                       )
-                    : _buildQuestionFlow(context, textTheme),
+                    : _buildQuestionFlow(context),
       ),
     );
   }
 
-  Widget _buildQuestionFlow(BuildContext context, TextTheme textTheme) {
+  Widget _buildQuestionFlow(BuildContext context) {
+    final p = context.palette;
     final question = _questions[_index];
     final currentAnswer = _answers[question.id];
     final isLast = _index == _questions.length - 1;
@@ -158,7 +156,7 @@ class _OrientationTestScreenState extends ConsumerState<OrientationTestScreen> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -169,30 +167,32 @@ class _OrientationTestScreenState extends ConsumerState<OrientationTestScreen> {
                     child: Text(
                       'Question ${_index + 1} / ${_questions.length}',
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: HorizonColors.primary,
-                        fontWeight: FontWeight.w700,
-                        fontFeatures: [FontFeature.tabularFigures()],
+                      style: TextStyle(
+                        color: p.ink,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Text(
                     '${(progress * 100).round()} %',
-                    style: const TextStyle(
-                      color: HorizonColors.textSecondary,
-                      fontWeight: FontWeight.w600,
-                      fontFeatures: [FontFeature.tabularFigures()],
+                    style: atelierSerif(
+                      color: p.cobalt,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 8),
               ClipRRect(
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.circular(4),
                 child: Container(
-                  height: 3,
-                  color: HorizonColors.surfaceContainer,
+                  height: 5,
+                  color: p.line,
                   alignment: Alignment.centerLeft,
                   child: AnimatedFractionallySizedBox(
                     duration: disableAnim
@@ -202,8 +202,8 @@ class _OrientationTestScreenState extends ConsumerState<OrientationTestScreen> {
                     widthFactor: progress.clamp(0.0, 1.0),
                     child: Container(
                       decoration: BoxDecoration(
-                        color: HorizonColors.primary,
-                        borderRadius: BorderRadius.circular(999),
+                        color: p.cobalt,
+                        borderRadius: BorderRadius.circular(4),
                       ),
                     ),
                   ),
@@ -214,7 +214,7 @@ class _OrientationTestScreenState extends ConsumerState<OrientationTestScreen> {
         ),
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -222,13 +222,14 @@ class _OrientationTestScreenState extends ConsumerState<OrientationTestScreen> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: HorizonColors.errorBg,
+                      color: p.errorBg,
                       borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: p.errorBorder),
                     ),
                     child: Text(
                       _submitError!,
-                      style: const TextStyle(
-                        color: HorizonColors.errorFg,
+                      style: TextStyle(
+                        color: p.errorFg,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -242,54 +243,64 @@ class _OrientationTestScreenState extends ConsumerState<OrientationTestScreen> {
                   child: HorizonCard(
                     key: ValueKey(question.id),
                     padding: const EdgeInsets.all(18),
-                    child: Text(
-                      question.text,
-                      style: textTheme.headlineSmall?.copyWith(fontSize: 19),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        HorizonIndexTag(
+                          index: (_index + 1).toString().padLeft(2, '0'),
+                          label: 'AFFIRMATION',
+                          accentDot: true,
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          question.text,
+                          style: atelierSerif(
+                            color: p.ink,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                            height: 1.28,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
                 const SizedBox(height: 16),
-                HorizonGroupedSection(
-                  children: [
-                    for (var i = 0; i < _likertChoices.length; i++)
-                      _LikertOptionTile(
-                        key: Key('likert_${question.id}_${_likertChoices[i].$1}'),
-                        score: _likertChoices[i].$1,
-                        title: _likertChoices[i].$2,
-                        subtitle: _likertChoices[i].$3,
-                        selected: currentAnswer == _likertChoices[i].$1,
-                        showDivider: i < _likertChoices.length - 1,
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          setState(() => _answers[question.id] = _likertChoices[i].$1);
-                        },
-                      ),
-                  ],
-                ),
+                for (var i = 0; i < _likertChoices.length; i++) ...[
+                  _LikertOptionCard(
+                    key: Key('likert_${question.id}_${_likertChoices[i].$1}'),
+                    score: _likertChoices[i].$1,
+                    title: _likertChoices[i].$2,
+                    subtitle: _likertChoices[i].$3,
+                    selected: currentAnswer == _likertChoices[i].$1,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      setState(() => _answers[question.id] = _likertChoices[i].$1);
+                    },
+                  ),
+                  if (i < _likertChoices.length - 1) const SizedBox(height: 8),
+                ],
               ],
             ),
           ),
         ),
         Container(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-          decoration: const BoxDecoration(
-            color: HorizonColors.surface,
-            border: Border(top: BorderSide(color: HorizonColors.neutralBorder)),
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
+          decoration: BoxDecoration(
+            color: p.bg,
+            border: Border(top: BorderSide(color: p.line, width: 1)),
           ),
           child: Row(
             children: [
               if (_index > 0) ...[
                 Expanded(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 50),
-                    child: OutlinedButton(
-                      key: const Key('test_prev_button'),
-                      onPressed: _submitting ? null : () => setState(() => _index--),
-                      child: const Text('Précédent'),
-                    ),
+                  child: OutlinedButton(
+                    key: const Key('test_prev_button'),
+                    onPressed: _submitting ? null : () => setState(() => _index--),
+                    child: const Text('Précédent'),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
               ],
               Expanded(
                 flex: 2,
@@ -304,35 +315,32 @@ class _OrientationTestScreenState extends ConsumerState<OrientationTestScreen> {
                             _submitTest();
                           }
                         },
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 50),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        key: Key(isLast ? 'test_submit_button' : 'test_next_button'),
-                        onPressed: currentAnswer == null || _submitting
-                            ? null
-                            : () {
-                                if (!isLast) {
-                                  setState(() => _index++);
-                                } else {
-                                  _submitTest();
-                                }
-                              },
-                        child: _submitting
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : Text(
-                                isLast ? 'Voir mes résultats' : 'Suivant',
-                                textAlign: TextAlign.center,
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      key: Key(isLast ? 'test_submit_button' : 'test_next_button'),
+                      onPressed: currentAnswer == null || _submitting
+                          ? null
+                          : () {
+                              if (!isLast) {
+                                setState(() => _index++);
+                              } else {
+                                _submitTest();
+                              }
+                            },
+                      child: _submitting
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.2,
+                                color: Colors.white,
                               ),
-                      ),
+                            )
+                          : Text(
+                              isLast ? 'Voir mes résultats' : 'Suivant',
+                              textAlign: TextAlign.center,
+                            ),
                     ),
                   ),
                 ),
@@ -345,14 +353,13 @@ class _OrientationTestScreenState extends ConsumerState<OrientationTestScreen> {
   }
 }
 
-class _LikertOptionTile extends StatelessWidget {
-  const _LikertOptionTile({
+class _LikertOptionCard extends StatelessWidget {
+  const _LikertOptionCard({
     super.key,
     required this.score,
     required this.title,
     required this.subtitle,
     required this.selected,
-    required this.showDivider,
     required this.onTap,
   });
 
@@ -360,81 +367,71 @@ class _LikertOptionTile extends StatelessWidget {
   final String title;
   final String subtitle;
   final bool selected;
-  final bool showDivider;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Material(
-          color: selected ? HorizonColors.primaryFixed : Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 54),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                child: Row(
+    final p = context.palette;
+
+    return Material(
+      color: selected ? p.ink : p.surface,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 50),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: selected ? p.ink : p.line,
+              width: 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 24,
+                child: Text(
+                  '0$score',
+                  style: TextStyle(
+                    color: selected ? p.ochre : p.muted,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(
-                      width: 22,
-                      child: Text(
-                        '$score',
-                        style: TextStyle(
-                          color: selected ? HorizonColors.primary : HorizonColors.textMuted,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                    Text(
+                      title,
+                      style: TextStyle(
+                        color: selected ? p.bg : p.ink,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14.5,
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            style: TextStyle(
-                              color: selected
-                                  ? HorizonColors.primary
-                                  : HorizonColors.textPrimary,
-                              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                              fontSize: 15,
-                            ),
-                          ),
-                          Text(
-                            subtitle,
-                            style: const TextStyle(
-                              color: HorizonColors.textSecondary,
-                              fontSize: 12.5,
-                            ),
-                          ),
-                        ],
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        color: selected ? p.bg.withValues(alpha: 0.72) : p.muted,
+                        fontSize: 12,
                       ),
                     ),
-                    if (selected)
-                      const Icon(
-                        CupertinoIcons.checkmark_alt,
-                        size: 20,
-                        color: HorizonColors.primary,
-                      ),
                   ],
                 ),
               ),
-            ),
+              if (selected)
+                Icon(CupertinoIcons.checkmark_alt, size: 18, color: p.bg),
+            ],
           ),
         ),
-        if (showDivider)
-          const Divider(
-            height: 0.5,
-            thickness: 0.5,
-            indent: 48,
-            color: HorizonColors.cardBorder,
-          ),
-      ],
+      ),
     );
   }
 }
@@ -444,36 +441,39 @@ class _TestSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
             height: 16,
             decoration: BoxDecoration(
-              color: HorizonColors.neutralBorder,
-              borderRadius: BorderRadius.circular(8),
+              color: p.surfaceSubtle,
+              borderRadius: BorderRadius.circular(6),
             ),
           ),
           const SizedBox(height: 16),
           Container(
             height: 110,
             decoration: BoxDecoration(
-              color: HorizonColors.surface,
+              color: p.surface,
               borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: p.line),
             ),
           ),
           const SizedBox(height: 16),
           for (var i = 0; i < 4; i++) ...[
             Container(
-              height: 54,
+              height: 50,
               decoration: BoxDecoration(
-                color: HorizonColors.surface,
+                color: p.surface,
                 borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: p.line),
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
           ],
         ],
       ),

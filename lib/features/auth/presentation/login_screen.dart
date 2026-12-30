@@ -77,9 +77,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
+      backgroundColor: p.bg,
       appBar: AppBar(title: const Text('Connexion')),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -90,15 +92,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Center(
-                  child: Image.asset(
-                    'assets/images/icon_tchadelan.png',
-                    width: 40,
-                    height: 40,
-                    fit: BoxFit.contain,
-                  ),
+                Row(
+                  children: [
+                    Image.asset(
+                      'assets/images/icon_tchadelan.png',
+                      width: 26,
+                      height: 26,
+                      fit: BoxFit.contain,
+                    ),
+                    const SizedBox(width: 10),
+                    const Expanded(
+                      child: HorizonIndexTag(index: '01', label: 'ACCÈS ÉLÈVE'),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
                 Text('Content de te revoir', style: textTheme.headlineSmall),
                 const SizedBox(height: 6),
                 Text(
@@ -110,7 +118,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   _AuthErrorBanner(
                     message: _errorMessage!,
                     actionLabel:
-                        _needsActivation ? 'Activer mon compte / Renvoyer le lien' : null,
+                        _needsActivation ? 'Activer mon compte / Renvoyer le code' : null,
                     onAction: _needsActivation
                         ? () {
                             final emailParam = _identifierCtrl.text.contains('@')
@@ -144,7 +152,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           return null;
                         },
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 14),
                       TextFormField(
                         key: const Key('login_password_field'),
                         controller: _passwordCtrl,
@@ -176,31 +184,29 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       const SizedBox(height: 12),
                       Container(
                         decoration: BoxDecoration(
-                          color: HorizonColors.surfaceLow,
-                          borderRadius: BorderRadius.circular(14),
+                          color: p.surfaceSubtle,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: p.line, width: 1),
                         ),
                         child: SwitchListTile.adaptive(
                           key: const Key('login_remember_me_switch'),
                           contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 4,
+                            horizontal: 12,
+                            vertical: 2,
                           ),
                           value: _rememberMe,
-                          activeThumbColor: HorizonColors.primary,
-                          title: const Text(
+                          activeThumbColor: p.cobalt,
+                          title: Text(
                             'Rester connecté sur cet appareil',
                             style: TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w700,
-                              color: HorizonColors.textPrimary,
+                              color: p.ink,
                             ),
                           ),
-                          subtitle: const Text(
+                          subtitle: Text(
                             'Laisse désactivé si ce téléphone est partagé.',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: HorizonColors.textSecondary,
-                            ),
+                            style: TextStyle(fontSize: 12, color: p.muted),
                           ),
                           onChanged: (val) {
                             HapticFeedback.selectionClick();
@@ -208,29 +214,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           },
                         ),
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 16),
                       HorizonPressable(
                         haptic: HorizonHapticKind.light,
                         onTap: _submitting ? null : _submit,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minHeight: 52),
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              key: const Key('login_submit_button'),
-                              onPressed: _submitting ? null : _submit,
-                              child: _submitting
-                                  ? const SizedBox(
-                                      width: 20,
-                                      height: 20,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2.2,
-                                        color: Colors.white,
-                                      ),
-                                    )
-                                  : const Text('Se connecter'),
-                            ),
-                          ),
+                        child: ElevatedButton(
+                          key: const Key('login_submit_button'),
+                          onPressed: _submitting ? null : _submit,
+                          child: _submitting
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Text('Se connecter'),
                         ),
                       ),
                     ],
@@ -244,7 +244,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     Text('Pas encore de compte ?', style: textTheme.bodyMedium),
                     TextButton(
                       onPressed: () => context.pushReplacement('/auth/register'),
-                      style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
                       child: const Text('Créer un compte'),
                     ),
                   ],
@@ -271,12 +270,14 @@ class _AuthErrorBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: HorizonColors.errorBg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: HorizonColors.errorFg.withValues(alpha: 0.25)),
+        color: p.errorBg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: p.errorBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -284,13 +285,13 @@ class _AuthErrorBanner extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.error_outline_rounded, color: HorizonColors.errorFg, size: 20),
+              Icon(Icons.error_outline_rounded, color: p.errorFg, size: 20),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   message,
-                  style: const TextStyle(
-                    color: HorizonColors.errorFg,
+                  style: TextStyle(
+                    color: p.errorFg,
                     fontSize: 13.5,
                     fontWeight: FontWeight.w600,
                   ),
@@ -303,8 +304,7 @@ class _AuthErrorBanner extends StatelessWidget {
             TextButton(
               onPressed: onAction,
               style: TextButton.styleFrom(
-                foregroundColor: HorizonColors.primary,
-                minimumSize: const Size(48, 48),
+                foregroundColor: p.cobalt,
                 padding: const EdgeInsets.symmetric(horizontal: 8),
               ),
               child: Text(actionLabel!),

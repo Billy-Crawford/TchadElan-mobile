@@ -15,7 +15,7 @@ class HorizonSegment<T> {
   final Key? itemKey;
 }
 
-/// Contrôle segmenté fidèle à CupertinoSegmentedControl (piste #E3E3E8 + onglet blanc net).
+/// Sélecteur segmenté Atelier (adaptatif clair / sombre, zéro ombre portée).
 class HorizonSegmentedControl<T> extends StatelessWidget {
   const HorizonSegmentedControl({
     super.key,
@@ -30,13 +30,15 @@ class HorizonSegmentedControl<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final disableAnim = MediaQuery.disableAnimationsOf(context);
 
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: const Color(0xFFE3E3E8),
-        borderRadius: BorderRadius.circular(10),
+        color: p.surfaceSubtle,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: p.line, width: 1),
       ),
       child: Row(
         children: [
@@ -52,28 +54,17 @@ class HorizonSegmentedControl<T> extends StatelessWidget {
                   }
                 },
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 42),
+                  constraints: const BoxConstraints(minHeight: 40),
                   child: AnimatedContainer(
                     duration: disableAnim
                         ? Duration.zero
                         : const Duration(milliseconds: 180),
-                    curve: Curves.fastOutSlowIn,
+                    curve: Curves.easeOutCubic,
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
                     decoration: BoxDecoration(
-                      color: seg.value == selectedValue
-                          ? HorizonColors.surface
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(7),
-                      boxShadow: seg.value == selectedValue
-                          ? const [
-                              BoxShadow(
-                                color: Color(0x14000000),
-                                blurRadius: 4,
-                                offset: Offset(0, 1),
-                              ),
-                            ]
-                          : null,
+                      color: seg.value == selectedValue ? p.ink : Colors.transparent,
+                      borderRadius: BorderRadius.circular(11),
                     ),
                     child: Text(
                       seg.label,
@@ -81,13 +72,11 @@ class HorizonSegmentedControl<T> extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: seg.value == selectedValue
-                            ? HorizonColors.textPrimary
-                            : HorizonColors.textSecondary,
-                        fontSize: 13,
+                        color: seg.value == selectedValue ? p.bg : p.muted,
+                        fontSize: 12.5,
                         letterSpacing: -0.1,
                         fontWeight: seg.value == selectedValue
-                            ? FontWeight.w600
+                            ? FontWeight.w700
                             : FontWeight.w500,
                       ),
                     ),

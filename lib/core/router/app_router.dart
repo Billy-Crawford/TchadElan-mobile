@@ -158,8 +158,9 @@ class _SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Scaffold(
-      backgroundColor: HorizonColors.surface,
+      backgroundColor: p.bg,
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -174,10 +175,10 @@ class _SplashScreen extends StatelessWidget {
               width: 96,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(999),
-                child: const LinearProgressIndicator(
+                child: LinearProgressIndicator(
                   minHeight: 2.5,
-                  backgroundColor: HorizonColors.surfaceLow,
-                  color: HorizonColors.primary,
+                  backgroundColor: p.line,
+                  color: p.cobalt,
                 ),
               ),
             ),
@@ -196,6 +197,7 @@ class _MainShellScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: context.palette.bg,
       body: navigationShell,
       bottomNavigationBar: HorizonBottomNav(
         currentIndex: navigationShell.currentIndex,

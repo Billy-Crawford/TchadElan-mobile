@@ -10,7 +10,7 @@
 
 ## 2. Règles d'Architecture & Design
 - **Stack (`MOB-ADR-001`)** : `flutter_riverpod` (`Notifier`/`NotifierProvider`), `go_router` (`StatefulShellRoute.indexedStack` 5 onglets), `dio` (refresh JWT auto sur `401`), `flutter_secure_storage`, `shared_preferences` (cache JSON `EF-18`).
-- **Design System (`DESIGN_SYSTEM.md`)** : **Apple Cupertino × TchadÉlan** (`#F2F2F7` canvas iOS, `#FFFFFF` plat sans ombre, `#0B1F44` Midnight Navy unique, `CupertinoIcons` monochromes, 0 dégradé, 0 carré pastel, 0 emoji, 60fps, 4 états).
+- **Design System (`DESIGN_SYSTEM.md`, `MOB-ADR-005`)** : **Direction C « Atelier » (Clair & Sombre)** — papier ivoire `#FAF8F4` / ardoise nuit `#11161C`, titres serif (`atelierSerif`), accents cobalt/sauge/ocre (`context.palette`), dock `Menu` (feuille modale 5 sections) + pilule `Conseiller IA`, sélecteur `Système / Clair / Sombre` dans `ProfileScreen` (`themeModeProvider`).
 - **Contrat Backend** : `https://tchadelan-api.onrender.com` par défaut (surchargeable via `--dart-define=API_BASE_URL=http://127.0.0.1:8000`), erreurs DRF normalisées avec champ `code` via `ApiException.fromDio`.
 
 ## 3. Sécurité & Journalisation Non Négociables
@@ -20,5 +20,5 @@
 4. **Git** : proposer les commandes `git commit`/`git push`, ne jamais les exécuter automatiquement.
 
 ## 4. État actuel & Prochaine étape
-- **Mobile V1 terminé à 100 % (`7 / 7`)** : Identité TchadElan, Cupertino pur, formatage français unifié (`horizon_formatters.dart`), compatibilité par niveaux + explication, fiches sourcées/fiabilité, Chat IA robuste (repli `/ask/` + retry + zéro jargon), contact neutre sans école présélectionnée et données transmises explicites.
-- **Prochaine étape** : Validation finale avec le CDC v2 (`Chantier 2`), nettoyage maquettes Phase 2 (`Chantier 3`), puis démarrage du **Web Next.js (`web/`, `V1-WEB-01`)**.
+- **Mobile V1 (Direction C Atelier + Clair/Sombre)** : refonte éditoriale complète validée sur planche visuelle et par tests (dock Menu modal + pilule IA, thème adaptatif, formatters FR, compatibilité par niveaux, fiches sourcées, Chat robuste, contact neutre).
+- **Prochaine étape** : Validation sur Samsung Galaxy Note 9, puis démarrage du **Web Next.js (`web/`, `V1-WEB-01`)**.

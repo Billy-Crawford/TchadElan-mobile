@@ -83,6 +83,7 @@ class HorizonBirthDateField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final parsed = parseIsoDate(birthDateIso);
     final age = computeAgeFromIso(birthDateIso);
     final isMinor = computeIsMinorFromIso(birthDateIso);
@@ -93,21 +94,22 @@ class HorizonBirthDateField extends StatelessWidget {
 
     return InkWell(
       onTap: () => _pickDate(context),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(12),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 52),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: HorizonColors.surfaceLow,
-            borderRadius: BorderRadius.circular(10),
+            color: p.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: p.line, width: 1),
           ),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 CupertinoIcons.calendar,
-                size: 19,
-                color: HorizonColors.primary,
+                size: 18,
+                color: p.cobalt,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -117,8 +119,8 @@ class HorizonBirthDateField extends StatelessWidget {
                   children: [
                     Text(
                       label,
-                      style: const TextStyle(
-                        color: HorizonColors.textSecondary,
+                      style: TextStyle(
+                        color: p.muted,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w500,
                       ),
@@ -127,9 +129,7 @@ class HorizonBirthDateField extends StatelessWidget {
                     Text(
                       valueText,
                       style: TextStyle(
-                        color: parsed == null
-                            ? HorizonColors.textSecondary
-                            : HorizonColors.textPrimary,
+                        color: parsed == null ? p.muted : p.ink,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         fontFeatures: const [FontFeature.tabularFigures()],
@@ -139,10 +139,10 @@ class HorizonBirthDateField extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const Icon(
-                CupertinoIcons.chevron_right,
-                size: 16,
-                color: Color(0xFFC7C7CC),
+              Icon(
+                Icons.north_east_rounded,
+                size: 14,
+                color: p.muted,
               ),
             ],
           ),

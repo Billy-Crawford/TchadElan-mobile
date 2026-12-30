@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/horizon_colors.dart';
 
-/// En-tête minimal Apple Bottom Sheet (poignée 36x4 + titre net + sous-titre sobre).
+/// En-tête éditorial Serif de feuille modale Atelier (adaptatif clair / sombre).
 class HorizonSheetHeader extends StatelessWidget {
   const HorizonSheetHeader({
     super.key,
@@ -17,16 +17,18 @@ class HorizonSheetHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         Center(
           child: Container(
-            width: 36,
-            height: 4,
+            width: 34,
+            height: 3.5,
             decoration: BoxDecoration(
-              color: const Color(0xFFD1D1D6),
+              color: p.lineStrong,
               borderRadius: BorderRadius.circular(999),
             ),
           ),
@@ -41,15 +43,19 @@ class HorizonSheetHeader extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 20),
+                    style: atelierSerif(
+                      color: p.ink,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   if (subtitle != null && subtitle!.isNotEmpty) ...[
                     const SizedBox(height: 3),
                     Text(
                       subtitle!,
-                      style: const TextStyle(
-                        color: HorizonColors.textSecondary,
-                        fontSize: 13.5,
+                      style: TextStyle(
+                        color: p.muted,
+                        fontSize: 13,
                         fontWeight: FontWeight.w400,
                       ),
                     ),
@@ -63,6 +69,8 @@ class HorizonSheetHeader extends StatelessWidget {
             ],
           ],
         ),
+        const SizedBox(height: 12),
+        Divider(height: 1, thickness: 1, color: p.line),
       ],
     );
   }

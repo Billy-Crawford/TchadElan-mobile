@@ -4,7 +4,7 @@ import '../theme/horizon_colors.dart';
 
 enum HorizonStatusKind { eligible, pending, validated }
 
-/// Étiquette de statut sobre façon iOS (point discret + texte neutre lisible).
+/// Étiquette de statut Atelier adaptative (point de couleur + bordure fine 1px).
 class HorizonStatusBadge extends StatelessWidget {
   const HorizonStatusBadge({
     super.key,
@@ -17,17 +17,19 @@ class HorizonStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (dotColor, bg) = switch (kind) {
-      HorizonStatusKind.eligible => (HorizonColors.emeraldBright, HorizonColors.surfaceLow),
-      HorizonStatusKind.pending => (HorizonColors.amber, HorizonColors.surfaceLow),
-      HorizonStatusKind.validated => (HorizonColors.primary, HorizonColors.surfaceLow),
+    final p = context.palette;
+    final (dotColor, bg, border) = switch (kind) {
+      HorizonStatusKind.eligible => (p.sage, p.surfaceSubtle, p.line),
+      HorizonStatusKind.pending => (p.ochre, p.warningBg, p.ochre.withValues(alpha: 0.35)),
+      HorizonStatusKind.validated => (p.cobalt, p.surfaceSubtle, p.line),
     };
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: border, width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -43,9 +45,9 @@ class HorizonStatusBadge extends StatelessWidget {
               label,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: HorizonColors.textSecondary,
-                fontSize: 12,
+              style: TextStyle(
+                color: p.ink,
+                fontSize: 11.5,
                 fontWeight: FontWeight.w600,
                 letterSpacing: -0.1,
               ),

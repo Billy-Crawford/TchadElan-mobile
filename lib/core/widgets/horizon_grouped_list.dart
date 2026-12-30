@@ -1,10 +1,9 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/horizon_colors.dart';
 
-/// Section Inset Grouped façon Réglages iOS (fond #FFFFFF plat sur toile #F2F2F7, zéro ombre).
+/// Bloc structuré Atelier bordé 1px (adaptatif clair / sombre).
 class HorizonGroupedSection extends StatelessWidget {
   const HorizonGroupedSection({
     super.key,
@@ -19,12 +18,14 @@ class HorizonGroupedSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (title != null || trailing != null) ...[
           Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 7),
+            padding: const EdgeInsets.fromLTRB(2, 0, 2, 8),
             child: Row(
               children: [
                 if (title != null)
@@ -33,11 +34,11 @@ class HorizonGroupedSection extends StatelessWidget {
                       title!.toUpperCase(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: HorizonColors.textSecondary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.4,
+                      style: TextStyle(
+                        color: p.muted,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.9,
                       ),
                     ),
                   ),
@@ -48,8 +49,9 @@ class HorizonGroupedSection extends StatelessWidget {
         ],
         Container(
           decoration: BoxDecoration(
-            color: HorizonColors.surface,
-            borderRadius: BorderRadius.circular(12),
+            color: p.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: p.line, width: 1),
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -63,7 +65,7 @@ class HorizonGroupedSection extends StatelessWidget {
   }
 }
 
-/// Ligne sobre à l'intérieur d'une [HorizonGroupedSection] (icône monochrome, zéro carré pastel).
+/// Ligne éditoriale sobre avec flèche ↗.
 class HorizonGroupedRow extends StatelessWidget {
   const HorizonGroupedRow({
     super.key,
@@ -92,24 +94,23 @@ class HorizonGroupedRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final titleColor =
-        destructive ? HorizonColors.crimson : HorizonColors.textPrimary;
+    final p = context.palette;
+    final titleColor = destructive ? p.errorFg : p.ink;
     final hasIcon = leadingIcon != null;
 
     final content = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 50),
+      constraints: const BoxConstraints(minHeight: 48),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         child: Row(
           children: [
             if (hasIcon) ...[
               Icon(
                 leadingIcon,
-                size: 20,
-                color: iconColor ??
-                    (destructive ? HorizonColors.crimson : HorizonColors.primary),
+                size: 18,
+                color: iconColor ?? (destructive ? p.errorFg : p.cobalt),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 12),
             ],
             Expanded(
               child: Column(
@@ -120,18 +121,18 @@ class HorizonGroupedRow extends StatelessWidget {
                     title,
                     style: TextStyle(
                       color: titleColor,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: -0.2,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.15,
                     ),
                   ),
                   if (subtitle != null && subtitle!.isNotEmpty) ...[
                     const SizedBox(height: 2),
                     Text(
                       subtitle!,
-                      style: const TextStyle(
-                        color: HorizonColors.textSecondary,
-                        fontSize: 13,
+                      style: TextStyle(
+                        color: p.muted,
+                        fontSize: 12.5,
                         height: 1.35,
                       ),
                     ),
@@ -144,11 +145,11 @@ class HorizonGroupedRow extends StatelessWidget {
               trailing!,
             ],
             if (showChevron) ...[
-              const SizedBox(width: 6),
-              const Icon(
-                CupertinoIcons.chevron_right,
-                size: 16,
-                color: Color(0xFFC7C7CC),
+              const SizedBox(width: 8),
+              Icon(
+                Icons.north_east_rounded,
+                size: 14,
+                color: p.muted,
               ),
             ],
           ],
@@ -174,10 +175,10 @@ class HorizonGroupedRow extends StatelessWidget {
           content,
         if (showDivider)
           Divider(
-            height: 0.5,
-            thickness: 0.5,
-            indent: hasIcon ? 50 : 16,
-            color: HorizonColors.cardBorder,
+            height: 1,
+            thickness: 1,
+            indent: hasIcon ? 44 : 14,
+            color: p.line,
           ),
       ],
     );

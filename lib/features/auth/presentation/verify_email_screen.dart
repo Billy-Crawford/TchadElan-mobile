@@ -112,9 +112,11 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
+      backgroundColor: p.bg,
       appBar: AppBar(title: const Text('Activer mon compte')),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -123,47 +125,44 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              const HorizonIndexTag(index: '02', label: 'VÉRIFICATION E-MAIL'),
+              const SizedBox(height: 6),
               Text('Code de vérification', style: textTheme.headlineSmall),
               const SizedBox(height: 6),
               Text(
-                'Saisis le code à 6 chiffres envoyé par e-mail '
-                '(valable 15 minutes).',
+                'Saisis le code à 6 chiffres envoyé par e-mail (valable 15 minutes).',
                 style: textTheme.bodyMedium,
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
               if (_errorMessage != null) ...[
                 Container(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: HorizonColors.errorBg,
+                    color: p.errorBg,
                     borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: p.errorBorder),
                   ),
                   child: Text(
                     _errorMessage!,
-                    style: const TextStyle(
-                      color: HorizonColors.errorFg,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(color: p.errorFg, fontWeight: FontWeight.w600),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
               ],
               if (_infoMessage != null) ...[
                 Container(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: HorizonColors.infoBg,
+                    color: p.infoBg,
                     borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: p.line),
                   ),
                   child: Text(
                     _infoMessage!,
-                    style: const TextStyle(
-                      color: HorizonColors.infoFg,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(color: p.infoFg, fontWeight: FontWeight.w600),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
               ],
               if (_verified)
                 HorizonCard(
@@ -171,15 +170,15 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Icon(
                             CupertinoIcons.checkmark_circle_fill,
-                            color: HorizonColors.successFg,
+                            color: p.sage,
                             size: 20,
                           ),
-                          SizedBox(width: 8),
-                          HorizonStatusBadge(
+                          const SizedBox(width: 8),
+                          const HorizonStatusBadge(
                             label: 'Compte activé',
                             kind: HorizonStatusKind.eligible,
                           ),
@@ -191,16 +190,13 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
                         style: textTheme.titleMedium,
                       ),
                       const SizedBox(height: 16),
-                      SizedBox(
-                        height: 50,
-                        child: ElevatedButton(
-                          key: const Key('verify_go_login_button'),
-                          onPressed: () {
-                            final id = _verifiedEmail ?? _emailCtrl.text.trim();
-                            context.go('/auth/login?email=${Uri.encodeComponent(id)}');
-                          },
-                          child: const Text('Se connecter maintenant'),
-                        ),
+                      ElevatedButton(
+                        key: const Key('verify_go_login_button'),
+                        onPressed: () {
+                          final id = _verifiedEmail ?? _emailCtrl.text.trim();
+                          context.go('/auth/login?email=${Uri.encodeComponent(id)}');
+                        },
+                        child: const Text('Se connecter maintenant'),
                       ),
                     ],
                   ),
@@ -229,12 +225,12 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
                         textAlign: TextAlign.center,
                         autofillHints: const [AutofillHints.oneTimeCode],
                         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                        style: const TextStyle(
+                        style: atelierSerif(
+                          color: p.cobalt,
                           fontSize: 26,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 10,
-                          color: HorizonColors.primary,
-                          fontFeatures: [FontFeature.tabularFigures()],
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                         decoration: const InputDecoration(
                           labelText: 'Code à 6 chiffres',
@@ -246,22 +242,19 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
                       HorizonPressable(
                         haptic: HorizonHapticKind.light,
                         onTap: _verifying ? null : _verifyCode,
-                        child: SizedBox(
-                          height: 50,
-                          child: ElevatedButton(
-                            key: const Key('verify_submit_button'),
-                            onPressed: _verifying ? null : _verifyCode,
-                            child: _verifying
-                                ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2.2,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : const Text('Activer mon compte'),
-                          ),
+                        child: ElevatedButton(
+                          key: const Key('verify_submit_button'),
+                          onPressed: _verifying ? null : _verifyCode,
+                          child: _verifying
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Text('Activer mon compte'),
                         ),
                       ),
                     ],
@@ -274,12 +267,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     spacing: 4,
                     children: [
-                      Text(
-                        'Tu n’as pas reçu le code ?',
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: HorizonColors.textSecondary,
-                        ),
-                      ),
+                      Text('Tu n’as pas reçu le code ?', style: textTheme.bodyMedium),
                       TextButton(
                         key: const Key('verify_resend_button'),
                         onPressed: _resending ? null : _resendCode,

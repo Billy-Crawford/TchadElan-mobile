@@ -10,17 +10,27 @@ import 'package:tchadelan_mobile/core/widgets/horizon_simple_markdown.dart';
 import 'package:tchadelan_mobile/core/widgets/horizon_status_badge.dart';
 
 void main() {
-  test('buildHorizonTheme enforces N Djamena Horizon palette and 48px touch targets', () {
-    final theme = buildHorizonTheme();
+  test('buildHorizonLightTheme and DarkTheme enforce Atelier palette and compact 44px padded buttons', () {
+    final light = buildHorizonLightTheme();
+    final dark = buildHorizonDarkTheme();
 
-    expect(theme.scaffoldBackgroundColor, HorizonColors.canvas);
-    expect(theme.colorScheme.primary, HorizonColors.primary);
-    expect(theme.colorScheme.secondary, HorizonColors.amber);
-    expect(theme.colorScheme.onSurface, HorizonColors.textPrimary);
+    expect(light.scaffoldBackgroundColor, HorizonPalette.light.bg);
+    expect(light.colorScheme.primary, HorizonPalette.light.cobalt);
+    expect(light.colorScheme.secondary, HorizonPalette.light.ochre);
+    expect(light.colorScheme.onSurface, HorizonPalette.light.ink);
 
-    final minBtnSize = theme.elevatedButtonTheme.style?.minimumSize?.resolve({});
+    expect(dark.brightness, Brightness.dark);
+    expect(dark.scaffoldBackgroundColor, HorizonPalette.dark.bg);
+    expect(dark.colorScheme.primary, HorizonPalette.dark.cobalt);
+    expect(dark.colorScheme.onSurface, HorizonPalette.dark.ink);
+
+    final minBtnSize = light.elevatedButtonTheme.style?.minimumSize?.resolve({});
     expect(minBtnSize, isNotNull);
-    expect(minBtnSize!.height, greaterThanOrEqualTo(48));
+    expect(minBtnSize!.height, greaterThanOrEqualTo(44));
+    expect(
+      light.elevatedButtonTheme.style?.tapTargetSize,
+      MaterialTapTargetSize.padded,
+    );
   });
 
   testWidgets('HorizonStatusBadge renders label cleanly', (tester) async {
@@ -88,6 +98,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
+    expect(find.byKey(const Key('atelier_menu_button')), findsOneWidget);
+    expect(find.byKey(const Key('atelier_chat_toggle_button')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('atelier_menu_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Navigation'), findsOneWidget);
+    expect(find.byKey(const Key('nav_tab_2')), findsOneWidget);
+
     await tester.tap(find.byKey(const Key('nav_tab_2')));
     await tester.pumpAndSettle();
     expect(selected, 2);

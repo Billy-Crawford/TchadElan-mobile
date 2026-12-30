@@ -1,116 +1,114 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/horizon_colors.dart';
+import '../../../core/widgets/horizon_card.dart';
 import '../../../core/widgets/horizon_pressable.dart';
 
-/// Écran d'accueil Apple minimaliste (fond blanc pur, zéro carte décorative, zéro badge criard).
+/// Écran d'accueil Direction C — Atelier (clair ivoire / sombre ardoise, titres serif).
 class AuthLandingScreen extends StatelessWidget {
   const AuthLandingScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final p = context.palette;
 
     return Scaffold(
-      backgroundColor: HorizonColors.surface,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
             return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
+              padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  minHeight: (constraints.maxHeight - 44).clamp(0.0, double.infinity),
+                  minHeight: (constraints.maxHeight - 40).clamp(0.0, double.infinity),
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const SizedBox(height: 12),
-                        Center(
-                          child: Image.asset(
-                            'assets/images/logo_tchadelan.png',
-                            height: 82,
-                            fit: BoxFit.contain,
-                          ),
+                        Row(
+                          children: [
+                            Image.asset(
+                              'assets/images/logo_tchadelan.png',
+                              height: 42,
+                              fit: BoxFit.contain,
+                            ),
+                            const SizedBox(width: 12),
+                            const Expanded(
+                              child: Align(
+                                alignment: Alignment.centerRight,
+                                child: HorizonIndexTag(
+                                  index: 'V1',
+                                  label: 'ORIENTATION',
+                                  accentDot: true,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 28),
                         Text(
-                          'Ton orientation après le Bac',
-                          textAlign: TextAlign.center,
-                          style: textTheme.headlineSmall?.copyWith(fontSize: 27),
+                          'Ton orientation\naprès le Bac.',
+                          style: atelierSerif(
+                            color: p.ink,
+                            fontSize: 30,
+                            fontWeight: FontWeight.w700,
+                            height: 1.16,
+                          ),
                         ),
-                        const SizedBox(height: 8),
-                        const Text(
+                        const SizedBox(height: 10),
+                        Text(
                           'TchadElan — 100 % gratuit, neutre et vérifié pour le Tchad, '
                           'l’Afrique et l’Europe.',
-                          textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: HorizonColors.textSecondary,
+                            color: p.muted,
                             fontSize: 14.5,
                             height: 1.45,
                           ),
                         ),
-                        const SizedBox(height: 32),
-                        const _MinimalFeatureItem(
-                          icon: CupertinoIcons.compass,
+                        const SizedBox(height: 24),
+                        Divider(height: 1, thickness: 1, color: p.line),
+                        _IndexedFeatureRow(
+                          accentColor: p.sage,
                           title: 'Test RIASEC adapté au Tchad',
                           subtitle: '18 questions et un classement neutre sans pub.',
                         ),
-                        const SizedBox(height: 20),
-                        const _MinimalFeatureItem(
-                          icon: CupertinoIcons.chat_bubble_2,
+                        Divider(height: 1, thickness: 1, color: p.line),
+                        _IndexedFeatureRow(
+                          accentColor: p.cobalt,
                           title: 'Conseiller IA strictement sourcé',
-                          subtitle: 'Réponses vérifiées, zéro donnée personnelle envoyée.',
+                          subtitle: 'Réponses vérifiées et échanges anonymes.',
                         ),
-                        const SizedBox(height: 20),
-                        const _MinimalFeatureItem(
-                          icon: CupertinoIcons.doc_text,
+                        Divider(height: 1, thickness: 1, color: p.line),
+                        _IndexedFeatureRow(
+                          accentColor: p.ochre,
                           title: 'Fiches et guides hors ligne',
                           subtitle: 'Filières, coûts FCFA et dossiers accessibles partout.',
                         ),
+                        Divider(height: 1, thickness: 1, color: p.line),
                       ],
                     ),
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 24),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         HorizonPressable(
                           haptic: HorizonHapticKind.light,
                           onTap: () => context.push('/auth/register'),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 52),
-                            child: SizedBox(
-                              width: double.infinity,
-                              child: ElevatedButton(
-                                onPressed: () => context.push('/auth/register'),
-                                child: const Text('Créer mon compte élève'),
-                              ),
-                            ),
+                          child: ElevatedButton(
+                            onPressed: () => context.push('/auth/register'),
+                            child: const Text('Créer mon compte élève'),
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(minHeight: 48),
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: TextButton(
-                              style: TextButton.styleFrom(
-                                foregroundColor: HorizonColors.primary,
-                                textStyle: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              onPressed: () => context.push('/auth/login'),
-                              child: const Text('J’ai déjà un compte'),
-                            ),
-                          ),
+                        const SizedBox(height: 10),
+                        OutlinedButton(
+                          onPressed: () => context.push('/auth/login'),
+                          child: const Text('J’ai déjà un compte'),
                         ),
                       ],
                     ),
@@ -125,53 +123,55 @@ class AuthLandingScreen extends StatelessWidget {
   }
 }
 
-class _MinimalFeatureItem extends StatelessWidget {
-  const _MinimalFeatureItem({
-    required this.icon,
+class _IndexedFeatureRow extends StatelessWidget {
+  const _IndexedFeatureRow({
+    required this.accentColor,
     required this.title,
     required this.subtitle,
   });
 
-  final IconData icon;
+  final Color accentColor;
   final String title;
   final String subtitle;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: Icon(icon, size: 22, color: HorizonColors.primary),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  color: HorizonColors.textPrimary,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -0.2,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                style: const TextStyle(
-                  color: HorizonColors.textSecondary,
-                  fontSize: 13.5,
-                  height: 1.4,
-                ),
-              ),
-            ],
+    final p = context.palette;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 10,
+            height: 10,
+            margin: const EdgeInsets.only(top: 5),
+            decoration: BoxDecoration(color: accentColor, shape: BoxShape.circle),
           ),
-        ),
-      ],
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: atelierSerif(
+                    color: p.ink,
+                    fontSize: 16.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: TextStyle(color: p.muted, fontSize: 13, height: 1.4),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

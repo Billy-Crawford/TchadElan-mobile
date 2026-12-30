@@ -158,15 +158,16 @@ class _OnboardingProfileScreenState extends ConsumerState<OnboardingProfileScree
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
+      backgroundColor: p.bg,
       appBar: AppBar(
         title: const Text('Mon profil scolaire'),
         actions: [
           TextButton(
             onPressed: () => context.push('/orientation/test'),
-            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
             child: const Text('Passer'),
           ),
         ],
@@ -182,11 +183,7 @@ class _OnboardingProfileScreenState extends ConsumerState<OnboardingProfileScree
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
-                              Icons.wifi_off_rounded,
-                              size: 40,
-                              color: HorizonColors.errorFg,
-                            ),
+                            Icon(Icons.wifi_off_rounded, size: 36, color: p.errorFg),
                             const SizedBox(height: 12),
                             Text(
                               _loadError!,
@@ -209,194 +206,190 @@ class _OnboardingProfileScreenState extends ConsumerState<OnboardingProfileScree
                         child: ListView(
                           keyboardDismissBehavior:
                               ScrollViewKeyboardDismissBehavior.onDrag,
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.all(20),
                           children: [
-                      const Align(
-                        alignment: Alignment.centerLeft,
-                        child: HorizonStatusBadge(
-                          label: 'Étape 1 sur 2 • Sans PII pour l’IA',
-                          kind: HorizonStatusKind.validated,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'Affinons tes recommandations',
-                        style: textTheme.headlineSmall,
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Ces critères servent à filtrer les filières compatibles au Tchad, '
-                        'en Afrique et en Europe.',
-                        style: textTheme.bodyMedium,
-                      ),
-                      const SizedBox(height: 16),
-                      if (_saveError != null) ...[
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: HorizonColors.errorBg,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            _saveError!,
-                            style: const TextStyle(
-                              color: HorizonColors.errorFg,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                      ],
-                      HorizonCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Classe actuelle', style: textTheme.titleMedium),
-                            const SizedBox(height: 10),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                for (final (code, label) in _gradeOptions)
-                                  _ChoiceChipButton(
-                                    label: label,
-                                    selected: _gradeLevel == code,
-                                    onTap: () => setState(() => _gradeLevel = code),
-                                  ),
-                              ],
-                            ),
-                            const SizedBox(height: 18),
-                            Text('Série du Bac', style: textTheme.titleMedium),
-                            const SizedBox(height: 10),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                for (final (code, label) in _seriesOptions)
-                                  _ChoiceChipButton(
-                                    label: label,
-                                    selected: _series == code,
-                                    onTap: () => setState(() => _series = code),
-                                  ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      HorizonCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Matières où tu es à l’aise', style: textTheme.titleMedium),
-                            const SizedBox(height: 10),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                for (final subject in _subjectOptions)
-                                  _ChoiceChipButton(
-                                    label: subject,
-                                    selected: _strongSubjects.contains(subject),
-                                    onTap: () {
-                                      setState(() {
-                                        if (_strongSubjects.contains(subject)) {
-                                          _strongSubjects.remove(subject);
-                                        } else {
-                                          _strongSubjects.add(subject);
-                                        }
-                                      });
-                                    },
-                                  ),
-                              ],
-                            ),
-                            const SizedBox(height: 18),
-                            Text('Zone d’études souhaitée', style: textTheme.titleMedium),
-                            const SizedBox(height: 10),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                for (final (code, label) in _mobilityOptions)
-                                  _ChoiceChipButton(
-                                    label: label,
-                                    selected: _mobility == code,
-                                    onTap: () => setState(() => _mobility = code),
-                                  ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      HorizonCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            HorizonBirthDateField(
-                              key: const Key('onboarding_birth_date_field'),
-                              birthDateIso: _birthDate,
-                              label: 'Date de naissance (optionnel, requise pour les dossiers)',
-                              onChanged: (iso) => setState(() => _birthDate = iso),
-                            ),
-                            const SizedBox(height: 12),
-                            TextField(
-                              controller: _cityCtrl,
-                              textCapitalization: TextCapitalization.words,
-                              decoration: const InputDecoration(
-                                labelText: 'Ville (optionnel)',
-                                hintText: "ex. N'Djamena, Moundou, Sarh",
+                            const Align(
+                              alignment: Alignment.centerLeft,
+                              child: HorizonStatusBadge(
+                                label: 'Étape 1 sur 2 · Échanges anonymes',
+                                kind: HorizonStatusKind.validated,
                               ),
                             ),
                             const SizedBox(height: 12),
-                            TextField(
-                              controller: _budgetCtrl,
-                              keyboardType: TextInputType.number,
-                              style: const TextStyle(
-                                fontFeatures: [FontFeature.tabularFigures()],
+                            Text(
+                              'Affinons tes recommandations',
+                              style: textTheme.headlineSmall,
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Ces critères servent à filtrer les filières compatibles au Tchad, '
+                              'en Afrique et en Europe.',
+                              style: textTheme.bodyMedium,
+                            ),
+                            const SizedBox(height: 16),
+                            if (_saveError != null) ...[
+                              Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: p.errorBg,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(color: p.errorBorder),
+                                ),
+                                child: Text(
+                                  _saveError!,
+                                  style: TextStyle(
+                                    color: p.errorFg,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                               ),
-                              decoration: const InputDecoration(
-                                labelText: 'Budget annuel max en FCFA (optionnel)',
-                                hintText: 'ex. 350000',
+                              const SizedBox(height: 12),
+                            ],
+                            HorizonCard(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Classe actuelle', style: textTheme.titleMedium),
+                                  const SizedBox(height: 10),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 8,
+                                    children: [
+                                      for (final (code, label) in _gradeOptions)
+                                        _ChoiceChipButton(
+                                          label: label,
+                                          selected: _gradeLevel == code,
+                                          onTap: () => setState(() => _gradeLevel = code),
+                                        ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 18),
+                                  Text('Série du Bac', style: textTheme.titleMedium),
+                                  const SizedBox(height: 10),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 8,
+                                    children: [
+                                      for (final (code, label) in _seriesOptions)
+                                        _ChoiceChipButton(
+                                          label: label,
+                                          selected: _series == code,
+                                          onTap: () => setState(() => _series = code),
+                                        ),
+                                    ],
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 8),
+                            const SizedBox(height: 14),
+                            HorizonCard(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Matières où tu es à l’aise', style: textTheme.titleMedium),
+                                  const SizedBox(height: 10),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 8,
+                                    children: [
+                                      for (final subject in _subjectOptions)
+                                        _ChoiceChipButton(
+                                          label: subject,
+                                          selected: _strongSubjects.contains(subject),
+                                          onTap: () {
+                                            setState(() {
+                                              if (_strongSubjects.contains(subject)) {
+                                                _strongSubjects.remove(subject);
+                                              } else {
+                                                _strongSubjects.add(subject);
+                                              }
+                                            });
+                                          },
+                                        ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 18),
+                                  Text('Zone d’études souhaitée', style: textTheme.titleMedium),
+                                  const SizedBox(height: 10),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 8,
+                                    children: [
+                                      for (final (code, label) in _mobilityOptions)
+                                        _ChoiceChipButton(
+                                          label: label,
+                                          selected: _mobility == code,
+                                          onTap: () => setState(() => _mobility = code),
+                                        ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            HorizonCard(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  HorizonBirthDateField(
+                                    key: const Key('onboarding_birth_date_field'),
+                                    birthDateIso: _birthDate,
+                                    label: 'Date de naissance (optionnel, requise pour les dossiers)',
+                                    onChanged: (iso) => setState(() => _birthDate = iso),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  TextField(
+                                    controller: _cityCtrl,
+                                    textCapitalization: TextCapitalization.words,
+                                    decoration: const InputDecoration(
+                                      labelText: 'Ville (optionnel)',
+                                      hintText: "ex. N'Djamena, Moundou, Sarh",
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  TextField(
+                                    controller: _budgetCtrl,
+                                    keyboardType: TextInputType.number,
+                                    style: const TextStyle(
+                                      fontFeatures: [FontFeature.tabularFigures()],
+                                    ),
+                                    decoration: const InputDecoration(
+                                      labelText: 'Budget annuel max en FCFA (optionnel)',
+                                      hintText: 'ex. 350000',
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 8),
                           ],
                         ),
                       ),
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                        decoration: const BoxDecoration(
-                          color: HorizonColors.surface,
-                          border: Border(
-                            top: BorderSide(color: HorizonColors.cardBorder, width: 0.5),
-                          ),
+                        padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
+                        decoration: BoxDecoration(
+                          color: p.bg,
+                          border: Border(top: BorderSide(color: p.line, width: 1)),
                         ),
                         child: HorizonPressable(
                           haptic: HorizonHapticKind.light,
                           onTap: _saving ? null : _saveAndContinue,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 50),
-                            child: SizedBox(
-                              width: double.infinity,
-                              child: ElevatedButton(
-                                key: const Key('onboarding_submit_button'),
-                                onPressed: _saving ? null : _saveAndContinue,
-                                child: _saving
-                                    ? const SizedBox(
-                                        width: 20,
-                                        height: 20,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2.2,
-                                          color: Colors.white,
-                                        ),
-                                      )
-                                    : const Text('Enregistrer et lancer le test'),
-                              ),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              key: const Key('onboarding_submit_button'),
+                              onPressed: _saving ? null : _saveAndContinue,
+                              child: _saving
+                                  ? const SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2.2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : const Text('Enregistrer et lancer le test'),
                             ),
                           ),
                         ),
@@ -421,8 +414,10 @@ class _ChoiceChipButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+
     return InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(999),
       onTap: () {
         HapticFeedback.selectionClick();
         onTap();
@@ -432,18 +427,22 @@ class _ChoiceChipButton extends StatelessWidget {
             ? Duration.zero
             : const Duration(milliseconds: 180),
         curve: Curves.easeOutCubic,
-        constraints: const BoxConstraints(minHeight: 44),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        constraints: const BoxConstraints(minHeight: 40),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
         decoration: BoxDecoration(
-          color: selected ? HorizonColors.primary : HorizonColors.surfaceLow,
-          borderRadius: BorderRadius.circular(10),
+          color: selected ? p.ink : p.surfaceSubtle,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: selected ? p.ink : p.lineStrong,
+            width: 1,
+          ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? Colors.white : HorizonColors.textPrimary,
-            fontSize: 13.5,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            color: selected ? p.bg : p.ink,
+            fontSize: 13,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
           ),
         ),
       ),
@@ -456,8 +455,9 @@ class _OnboardingSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -465,26 +465,17 @@ class _OnboardingSkeleton extends StatelessWidget {
             height: 28,
             width: 180,
             decoration: BoxDecoration(
-              color: HorizonColors.neutralBorder,
-              borderRadius: BorderRadius.circular(12),
+              color: p.surfaceSubtle,
+              borderRadius: BorderRadius.circular(8),
             ),
           ),
           const SizedBox(height: 16),
           Container(
             height: 180,
             decoration: BoxDecoration(
-              color: HorizonColors.surface,
+              color: p.surface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: HorizonColors.cardBorder),
-            ),
-          ),
-          const SizedBox(height: 14),
-          Container(
-            height: 160,
-            decoration: BoxDecoration(
-              color: HorizonColors.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: HorizonColors.cardBorder),
+              border: Border.all(color: p.line),
             ),
           ),
         ],

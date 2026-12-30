@@ -57,12 +57,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   void _openTermsSheet() {
     HapticFeedback.selectionClick();
+    final p = context.palette;
+
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: HorizonColors.surface,
+      backgroundColor: p.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -76,14 +78,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 subtitle: 'Protection des élèves et transparence totale',
               ),
               const SizedBox(height: 14),
-              const Text(
+              Text(
                 '1. Service 100 % gratuit et neutre : aucune école ne paie pour influencer '
                 'ton classement d’orientation.\n'
                 '2. Confidentialité IA : ton nom, e-mail et téléphone ne sont jamais envoyés '
                 'au conseiller IA.\n'
                 '3. Protection des mineurs : aucune transmission à un établissement sans '
                 'consentement explicite et accord parental si tu as moins de 18 ans.',
-                style: TextStyle(color: HorizonColors.textSecondary, height: 1.5),
+                style: TextStyle(color: ctx.palette.muted, height: 1.5),
               ),
               const SizedBox(height: 20),
               ElevatedButton(
@@ -144,9 +146,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
+      backgroundColor: p.bg,
       appBar: AppBar(title: const Text('Créer un compte')),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -157,29 +161,32 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const HorizonIndexTag(index: '01', label: 'INSCRIPTION'),
+                const SizedBox(height: 6),
                 Text('Bienvenue sur TchadElan', style: textTheme.headlineSmall),
                 const SizedBox(height: 6),
                 Text(
                   'Inscription gratuite sans carte bancaire ni OTP payant.',
                   style: textTheme.bodyMedium,
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 18),
                 if (_errorMessage != null) ...[
                   Container(
-                    padding: const EdgeInsets.all(14),
+                    padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: HorizonColors.errorBg,
-                      borderRadius: BorderRadius.circular(14),
+                      color: p.errorBg,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: p.errorBorder),
                     ),
                     child: Text(
                       _errorMessage!,
-                      style: const TextStyle(
-                        color: HorizonColors.errorFg,
+                      style: TextStyle(
+                        color: p.errorFg,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
                 ],
                 HorizonCard(
                   child: Column(
@@ -270,7 +277,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ),
                       const SizedBox(height: 12),
                       InkWell(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(10),
                         onTap: () {
                           HapticFeedback.selectionClick();
                           setState(() => _acceptTerms = !_acceptTerms);
@@ -297,11 +304,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                     ),
                                     GestureDetector(
                                       onTap: _openTermsSheet,
-                                      child: const Text(
+                                      child: Text(
                                         '(Lire le résumé)',
                                         style: TextStyle(
                                           fontSize: 13.5,
-                                          color: HorizonColors.primary,
+                                          color: p.cobalt,
                                           fontWeight: FontWeight.w700,
                                           decoration: TextDecoration.underline,
                                         ),
@@ -318,22 +325,19 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       HorizonPressable(
                         haptic: HorizonHapticKind.light,
                         onTap: _submitting ? null : _submit,
-                        child: SizedBox(
-                          height: 52,
-                          child: ElevatedButton(
-                            key: const Key('register_submit_button'),
-                            onPressed: _submitting ? null : _submit,
-                            child: _submitting
-                                ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2.2,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : const Text('Créer mon compte'),
-                          ),
+                        child: ElevatedButton(
+                          key: const Key('register_submit_button'),
+                          onPressed: _submitting ? null : _submit,
+                          child: _submitting
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Text('Créer mon compte'),
                         ),
                       ),
                     ],
@@ -347,7 +351,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     Text('Déjà inscrit ?', style: textTheme.bodyMedium),
                     TextButton(
                       onPressed: () => context.pushReplacement('/auth/login'),
-                      style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
                       child: const Text('Se connecter'),
                     ),
                   ],
