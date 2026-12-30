@@ -128,12 +128,6 @@ class _ProfileContent extends StatelessWidget {
     final profile = bundle.profile;
     final fullName =
         (user?.fullName.isNotEmpty == true) ? user!.fullName : 'Élève TchadElan';
-    final initials = fullName
-        .split(' ')
-        .where((part) => part.isNotEmpty)
-        .take(2)
-        .map((part) => part[0].toUpperCase())
-        .join();
     final pct = profile.completionPercentage.clamp(0, 100);
     final birthAge = computeAgeFromIso(profile.birthDate);
     final formattedBirth = formatFrenchDate(profile.birthDate);
@@ -181,64 +175,40 @@ class _ProfileContent extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // 2. Carte identité Atelier
+        // 2. Identité typographique sobre (zéro carré décoratif)
         HorizonCard(
           padding: const EdgeInsets.all(16),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 50,
-                height: 50,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
+              Text(
+                fullName,
+                style: atelierSerif(
                   color: p.ink,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Text(
-                  initials.isEmpty ? 'TE' : initials,
-                  style: atelierSerif(
-                    color: p.bg,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      fullName,
-                      style: atelierSerif(
-                        color: p.ink,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    if (user != null && user.email.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        user.email,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: p.muted, fontSize: 12.5),
-                      ),
-                    ],
-                    const SizedBox(height: 8),
-                    HorizonStatusBadge(
-                      label: statusBadgeLabel,
-                      kind: HorizonStatusKind.validated,
-                    ),
-                  ],
+              if (user != null && user.email.isNotEmpty) ...[
+                const SizedBox(height: 3),
+                Text(
+                  user.email,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: p.muted, fontSize: 13),
                 ),
+              ],
+              const SizedBox(height: 8),
+              HorizonStatusBadge(
+                label: statusBadgeLabel,
+                kind: HorizonStatusKind.validated,
               ),
             ],
           ),
         ),
         const SizedBox(height: 16),
 
-        // 3. Sélecteur de thème Clair / Sombre / Système
+        // 3. Sélecteur de thème (Clair par défaut, Sombre ou Système)
         Text(
           'APPARENCE',
           style: TextStyle(
@@ -254,11 +224,6 @@ class _ProfileContent extends StatelessWidget {
           onChanged: onThemeModeChanged,
           segments: const [
             HorizonSegment(
-              itemKey: Key('theme_mode_system'),
-              value: ThemeMode.system,
-              label: 'Système',
-            ),
-            HorizonSegment(
               itemKey: Key('theme_mode_light'),
               value: ThemeMode.light,
               label: 'Clair',
@@ -267,6 +232,11 @@ class _ProfileContent extends StatelessWidget {
               itemKey: Key('theme_mode_dark'),
               value: ThemeMode.dark,
               label: 'Sombre',
+            ),
+            HorizonSegment(
+              itemKey: Key('theme_mode_system'),
+              value: ThemeMode.system,
+              label: 'Système',
             ),
           ],
         ),
@@ -535,32 +505,17 @@ class _TimelineSessionItem extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
-      child: Padding(
+      child: Container(
         padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
+        margin: EdgeInsets.only(bottom: isLast ? 0 : 12),
+        decoration: isLast
+            ? null
+            : BoxDecoration(
+                border: Border(bottom: BorderSide(color: p.line, width: 1)),
+              ),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Column(
-              children: [
-                Container(
-                  width: 10,
-                  height: 10,
-                  margin: const EdgeInsets.only(top: 4),
-                  decoration: BoxDecoration(
-                    color: p.cobalt,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                if (!isLast)
-                  Container(
-                    width: 1.5,
-                    height: 28,
-                    margin: const EdgeInsets.only(top: 4),
-                    color: p.line,
-                  ),
-              ],
-            ),
-            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -582,10 +537,7 @@ class _TimelineSessionItem extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Icon(Icons.north_east_rounded, size: 15, color: p.muted),
-            ),
+            Icon(Icons.north_east_rounded, size: 15, color: p.muted),
           ],
         ),
       ),

@@ -153,7 +153,7 @@ class HorizonBottomNav extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.grid_view_rounded, size: 18, color: p.ink),
+                          Icon(Icons.menu_rounded, size: 18, color: p.ink),
                           const SizedBox(width: 7),
                           Text(
                             'Menu',
@@ -161,16 +161,6 @@ class HorizonBottomNav extends StatelessWidget {
                               color: p.ink,
                               fontSize: 13.5,
                               fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Container(
-                            key: const Key('active_nav_amber_dot'),
-                            width: 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: p.ochre,
-                              shape: BoxShape.circle,
                             ),
                           ),
                         ],
@@ -262,28 +252,15 @@ class _AtelierMenuRow extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 13),
           child: Row(
             children: [
-              Container(
-                width: 36,
-                height: 36,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: isActive ? p.ink : p.bg,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: isActive ? p.ink : p.line,
-                    width: 1,
-                  ),
-                ),
-                child: Icon(
-                  isActive ? item.activeIcon : item.icon,
-                  size: 18,
-                  color: isActive ? p.bg : p.ink,
-                ),
+              Icon(
+                isActive ? item.activeIcon : item.icon,
+                size: 20,
+                color: isActive ? p.cobalt : p.muted,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -311,19 +288,12 @@ class _AtelierMenuRow extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               if (isActive)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: p.cobalt.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    'Actif',
-                    style: TextStyle(
-                      color: p.cobalt,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
+                Text(
+                  'Actif',
+                  style: TextStyle(
+                    color: p.cobalt,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
                   ),
                 )
               else

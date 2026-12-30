@@ -249,7 +249,6 @@ class _OrientationTestScreenState extends ConsumerState<OrientationTestScreen> {
                         HorizonIndexTag(
                           index: (_index + 1).toString().padLeft(2, '0'),
                           label: 'AFFIRMATION',
-                          accentDot: true,
                         ),
                         const SizedBox(height: 10),
                         Text(

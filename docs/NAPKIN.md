@@ -10,7 +10,7 @@
 
 ## 2. Règles d'Architecture & Design
 - **Stack (`MOB-ADR-001`)** : `flutter_riverpod` (`Notifier`/`NotifierProvider`), `go_router` (`StatefulShellRoute.indexedStack` 5 onglets), `dio` (refresh JWT auto sur `401`), `flutter_secure_storage`, `shared_preferences` (cache JSON `EF-18`).
-- **Design System (`DESIGN_SYSTEM.md`, `MOB-ADR-005`)** : **Direction C « Atelier » (Clair & Sombre)** — papier ivoire `#FAF8F4` / ardoise nuit `#11161C`, titres serif (`atelierSerif`), accents cobalt/sauge/ocre (`context.palette`), dock `Menu` (feuille modale 5 sections) + pilule `Conseiller IA`, sélecteur `Système / Clair / Sombre` dans `ProfileScreen` (`themeModeProvider`).
+- **Design System (`DESIGN_SYSTEM.md`, `MOB-ADR-005`)** : **Direction C « Atelier » (Clair par défaut + Sombre)** — papier ivoire `#FAF8F4` / ardoise nuit `#11161C`, titres serif (`atelierSerif`), zéro forme géométrique décorative, dock `Menu` (feuille modale 5 sections) + pilule `Conseiller IA`, sélecteur `Clair / Sombre / Système` dans `ProfileScreen` (`themeModeProvider`).
 - **Contrat Backend** : `https://tchadelan-api.onrender.com` par défaut (surchargeable via `--dart-define=API_BASE_URL=http://127.0.0.1:8000`), erreurs DRF normalisées avec champ `code` via `ApiException.fromDio`.
 
 ## 3. Sécurité & Journalisation Non Négociables

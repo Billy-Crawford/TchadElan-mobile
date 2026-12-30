@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/horizon_colors.dart';
-import '../../../core/widgets/horizon_card.dart';
 import '../../../core/widgets/horizon_pressable.dart';
 import '../../../core/widgets/horizon_sheet_header.dart';
 import '../data/auth_repository.dart';
@@ -155,28 +154,32 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const HorizonIndexTag(index: '01', label: 'INSCRIPTION'),
-                const SizedBox(height: 6),
-                Text('Bienvenue sur TchadElan', style: textTheme.headlineSmall),
+                Text(
+                  'Bienvenue sur TchadElan',
+                  style: atelierSerif(
+                    color: p.ink,
+                    fontSize: 25,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const SizedBox(height: 6),
                 Text(
                   'Inscription gratuite sans carte bancaire ni OTP payant.',
                   style: textTheme.bodyMedium,
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 22),
                 if (_errorMessage != null) ...[
                   Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                     decoration: BoxDecoration(
                       color: p.errorBg,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: p.errorBorder),
+                      border: Border(left: BorderSide(color: p.errorFg, width: 2)),
                     ),
                     child: Text(
                       _errorMessage!,
@@ -186,161 +189,154 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 16),
                 ],
-                HorizonCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      TextFormField(
-                        key: const Key('register_first_name_field'),
-                        controller: _firstNameCtrl,
-                        textInputAction: TextInputAction.next,
-                        textCapitalization: TextCapitalization.words,
-                        decoration: const InputDecoration(
-                          labelText: 'Prénom',
-                          hintText: 'ex. Moussa',
-                        ),
-                        validator: (v) =>
-                            (v == null || v.trim().isEmpty) ? 'Prénom requis.' : null,
+                TextFormField(
+                  key: const Key('register_first_name_field'),
+                  controller: _firstNameCtrl,
+                  textInputAction: TextInputAction.next,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: const InputDecoration(
+                    labelText: 'Prénom',
+                    hintText: 'ex. Moussa',
+                  ),
+                  validator: (v) =>
+                      (v == null || v.trim().isEmpty) ? 'Prénom requis.' : null,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  key: const Key('register_last_name_field'),
+                  controller: _lastNameCtrl,
+                  textInputAction: TextInputAction.next,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: const InputDecoration(
+                    labelText: 'Nom',
+                    hintText: 'ex. Ali',
+                  ),
+                  validator: (v) =>
+                      (v == null || v.trim().isEmpty) ? 'Nom requis.' : null,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  key: const Key('register_email_field'),
+                  controller: _emailCtrl,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  decoration: const InputDecoration(
+                    labelText: 'Adresse e-mail',
+                    hintText: 'moussa.ali@example.td',
+                  ),
+                  validator: (v) {
+                    final val = v?.trim() ?? '';
+                    if (val.isEmpty || !val.contains('@')) {
+                      return 'Saisis une adresse e-mail valide.';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  key: const Key('register_phone_field'),
+                  controller: _phoneCtrl,
+                  keyboardType: TextInputType.phone,
+                  textInputAction: TextInputAction.next,
+                  decoration: const InputDecoration(
+                    labelText: 'Téléphone Tchad (optionnel)',
+                    hintText: '66123456',
+                    prefixText: '+235 ',
+                  ),
+                  validator: _validatePhone,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  key: const Key('register_password_field'),
+                  controller: _passwordCtrl,
+                  obscureText: _obscurePassword,
+                  textInputAction: TextInputAction.done,
+                  decoration: InputDecoration(
+                    labelText: 'Mot de passe (8 caractères min.)',
+                    suffixIcon: IconButton(
+                      tooltip: _obscurePassword ? 'Afficher' : 'Masquer',
+                      onPressed: () {
+                        setState(() => _obscurePassword = !_obscurePassword);
+                      },
+                      icon: Icon(
+                        _obscurePassword
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
                       ),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        key: const Key('register_last_name_field'),
-                        controller: _lastNameCtrl,
-                        textInputAction: TextInputAction.next,
-                        textCapitalization: TextCapitalization.words,
-                        decoration: const InputDecoration(
-                          labelText: 'Nom',
-                          hintText: 'ex. Ali',
+                    ),
+                  ),
+                  validator: (v) {
+                    if (v == null || v.length < 8) {
+                      return 'Minimum 8 caractères requis.';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 14),
+                InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    setState(() => _acceptTerms = !_acceptTerms);
+                  },
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Row(
+                      children: [
+                        Checkbox(
+                          key: const Key('register_terms_checkbox'),
+                          value: _acceptTerms,
+                          onChanged: (val) {
+                            HapticFeedback.selectionClick();
+                            setState(() => _acceptTerms = val ?? false);
+                          },
                         ),
-                        validator: (v) =>
-                            (v == null || v.trim().isEmpty) ? 'Nom requis.' : null,
-                      ),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        key: const Key('register_email_field'),
-                        controller: _emailCtrl,
-                        keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.next,
-                        decoration: const InputDecoration(
-                          labelText: 'Adresse e-mail',
-                          hintText: 'moussa.ali@example.td',
-                        ),
-                        validator: (v) {
-                          final val = v?.trim() ?? '';
-                          if (val.isEmpty || !val.contains('@')) {
-                            return 'Saisis une adresse e-mail valide.';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        key: const Key('register_phone_field'),
-                        controller: _phoneCtrl,
-                        keyboardType: TextInputType.phone,
-                        textInputAction: TextInputAction.next,
-                        decoration: const InputDecoration(
-                          labelText: 'Téléphone Tchad (optionnel)',
-                          hintText: '66123456',
-                          prefixText: '+235 ',
-                        ),
-                        validator: _validatePhone,
-                      ),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        key: const Key('register_password_field'),
-                        controller: _passwordCtrl,
-                        obscureText: _obscurePassword,
-                        textInputAction: TextInputAction.done,
-                        decoration: InputDecoration(
-                          labelText: 'Mot de passe (8 caractères min.)',
-                          suffixIcon: IconButton(
-                            tooltip: _obscurePassword ? 'Afficher' : 'Masquer',
-                            onPressed: () {
-                              setState(() => _obscurePassword = !_obscurePassword);
-                            },
-                            icon: Icon(
-                              _obscurePassword
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
-                            ),
-                          ),
-                        ),
-                        validator: (v) {
-                          if (v == null || v.length < 8) {
-                            return 'Minimum 8 caractères requis.';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                      InkWell(
-                        borderRadius: BorderRadius.circular(10),
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          setState(() => _acceptTerms = !_acceptTerms);
-                        },
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minHeight: 48),
-                          child: Row(
+                        Expanded(
+                          child: Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              Checkbox(
-                                key: const Key('register_terms_checkbox'),
-                                value: _acceptTerms,
-                                onChanged: (val) {
-                                  HapticFeedback.selectionClick();
-                                  setState(() => _acceptTerms = val ?? false);
-                                },
+                              const Text(
+                                'J’accepte les conditions d’utilisation ',
+                                style: TextStyle(fontSize: 13.5),
                               ),
-                              Expanded(
-                                child: Wrap(
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  children: [
-                                    const Text(
-                                      'J’accepte les conditions d’utilisation ',
-                                      style: TextStyle(fontSize: 13.5),
-                                    ),
-                                    GestureDetector(
-                                      onTap: _openTermsSheet,
-                                      child: Text(
-                                        '(Lire le résumé)',
-                                        style: TextStyle(
-                                          fontSize: 13.5,
-                                          color: p.cobalt,
-                                          fontWeight: FontWeight.w700,
-                                          decoration: TextDecoration.underline,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
+                              GestureDetector(
+                                onTap: _openTermsSheet,
+                                child: Text(
+                                  '(Lire le résumé)',
+                                  style: TextStyle(
+                                    fontSize: 13.5,
+                                    color: p.cobalt,
+                                    fontWeight: FontWeight.w700,
+                                    decoration: TextDecoration.underline,
+                                  ),
                                 ),
                               ),
                             ],
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 16),
-                      HorizonPressable(
-                        haptic: HorizonHapticKind.light,
-                        onTap: _submitting ? null : _submit,
-                        child: ElevatedButton(
-                          key: const Key('register_submit_button'),
-                          onPressed: _submitting ? null : _submit,
-                          child: _submitting
-                              ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2.2,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              : const Text('Créer mon compte'),
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                HorizonPressable(
+                  haptic: HorizonHapticKind.light,
+                  onTap: _submitting ? null : _submit,
+                  child: ElevatedButton(
+                    key: const Key('register_submit_button'),
+                    onPressed: _submitting ? null : _submit,
+                    child: _submitting
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Text('Créer mon compte'),
                   ),
                 ),
                 const SizedBox(height: 12),

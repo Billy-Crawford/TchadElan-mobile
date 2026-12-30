@@ -411,11 +411,6 @@ class _DashboardContent extends StatelessWidget {
           for (var i = 0; i < programs.length; i++)
             _AtelierPathwayRow(
               program: programs[i],
-              accentColor: i == 0
-                  ? p.sage
-                  : i == 1
-                      ? p.cobalt
-                      : p.ochre,
               onTap: () => _openProgramSheet(context, programs[i]),
             ),
         ] else
@@ -463,12 +458,10 @@ class _DashboardContent extends StatelessWidget {
 class _AtelierPathwayRow extends StatelessWidget {
   const _AtelierPathwayRow({
     required this.program,
-    required this.accentColor,
     required this.onTap,
   });
 
   final RecommendedProgram program;
-  final Color accentColor;
   final VoidCallback onTap;
 
   @override
@@ -489,16 +482,6 @@ class _AtelierPathwayRow extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 10,
-              height: 10,
-              margin: const EdgeInsets.only(top: 5),
-              decoration: BoxDecoration(
-                color: accentColor,
-                shape: BoxShape.circle,
-              ),
-            ),
-            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -506,10 +489,9 @@ class _AtelierPathwayRow extends StatelessWidget {
                   Text(
                     compatibilityLevel(program.matchScore),
                     style: TextStyle(
-                      color: p.muted,
-                      fontSize: 11,
+                      color: p.cobalt,
+                      fontSize: 11.5,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: 0.4,
                     ),
                   ),
                   const SizedBox(height: 2),

@@ -124,7 +124,8 @@ void main() {
     expect(find.textContaining('TchadElan'), findsOneWidget);
     expect(find.byKey(const Key('atelier_menu_button')), findsOneWidget);
     expect(find.byKey(const Key('atelier_chat_toggle_button')), findsOneWidget);
-    expect(find.byKey(const Key('active_nav_amber_dot')), findsOneWidget);
+    final initialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(initialApp.themeMode, ThemeMode.light);
 
     // Accès direct au Conseiller IA depuis la pilule Atelier
     await tester.tap(find.byKey(const Key('atelier_chat_toggle_button')));

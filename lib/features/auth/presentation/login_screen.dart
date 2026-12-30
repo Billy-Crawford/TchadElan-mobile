@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/horizon_colors.dart';
-import '../../../core/widgets/horizon_card.dart';
 import '../../../core/widgets/horizon_pressable.dart';
 import '../application/auth_session_provider.dart';
 
@@ -86,34 +85,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    Image.asset(
-                      'assets/images/icon_tchadelan.png',
-                      width: 26,
-                      height: 26,
-                      fit: BoxFit.contain,
-                    ),
-                    const SizedBox(width: 10),
-                    const Expanded(
-                      child: HorizonIndexTag(index: '01', label: 'ACCÈS ÉLÈVE'),
-                    ),
-                  ],
+                Text(
+                  'Content de te revoir',
+                  style: atelierSerif(
+                    color: p.ink,
+                    fontSize: 25,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-                const SizedBox(height: 14),
-                Text('Content de te revoir', style: textTheme.headlineSmall),
                 const SizedBox(height: 6),
                 Text(
                   'Connecte-toi avec ton e-mail ou ton numéro tchadien (+235).',
                   style: textTheme.bodyMedium,
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
                 if (_errorMessage != null) ...[
                   _AuthErrorBanner(
                     message: _errorMessage!,
@@ -130,110 +121,91 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   const SizedBox(height: 16),
                 ],
-                HorizonCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      TextFormField(
-                        key: const Key('login_identifier_field'),
-                        controller: _identifierCtrl,
-                        keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.next,
-                        autofillHints: const [AutofillHints.username],
-                        decoration: const InputDecoration(
-                          labelText: 'E-mail ou téléphone',
-                          hintText: 'ex. moussa@example.td ou 66123456',
-                          prefixIcon: Icon(CupertinoIcons.person),
-                        ),
-                        validator: (val) {
-                          if (val == null || val.trim().isEmpty) {
-                            return 'Saisis ton e-mail ou ton numéro.';
-                          }
-                          return null;
-                        },
+                TextFormField(
+                  key: const Key('login_identifier_field'),
+                  controller: _identifierCtrl,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.username],
+                  decoration: const InputDecoration(
+                    labelText: 'E-mail ou téléphone',
+                    hintText: 'ex. moussa@example.td ou 66123456',
+                  ),
+                  validator: (val) {
+                    if (val == null || val.trim().isEmpty) {
+                      return 'Saisis ton e-mail ou ton numéro.';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  key: const Key('login_password_field'),
+                  controller: _passwordCtrl,
+                  obscureText: _obscurePassword,
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => _submit(),
+                  decoration: InputDecoration(
+                    labelText: 'Mot de passe',
+                    suffixIcon: IconButton(
+                      tooltip: _obscurePassword ? 'Afficher' : 'Masquer',
+                      onPressed: () {
+                        setState(() => _obscurePassword = !_obscurePassword);
+                      },
+                      icon: Icon(
+                        _obscurePassword
+                            ? CupertinoIcons.eye
+                            : CupertinoIcons.eye_slash,
                       ),
-                      const SizedBox(height: 14),
-                      TextFormField(
-                        key: const Key('login_password_field'),
-                        controller: _passwordCtrl,
-                        obscureText: _obscurePassword,
-                        textInputAction: TextInputAction.done,
-                        onFieldSubmitted: (_) => _submit(),
-                        decoration: InputDecoration(
-                          labelText: 'Mot de passe',
-                          prefixIcon: const Icon(CupertinoIcons.lock),
-                          suffixIcon: IconButton(
-                            tooltip: _obscurePassword ? 'Afficher' : 'Masquer',
-                            onPressed: () {
-                              setState(() => _obscurePassword = !_obscurePassword);
-                            },
-                            icon: Icon(
-                              _obscurePassword
-                                  ? CupertinoIcons.eye
-                                  : CupertinoIcons.eye_slash,
+                    ),
+                  ),
+                  validator: (val) {
+                    if (val == null || val.isEmpty) {
+                      return 'Saisis ton mot de passe.';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 10),
+                SwitchListTile.adaptive(
+                  key: const Key('login_remember_me_switch'),
+                  contentPadding: EdgeInsets.zero,
+                  value: _rememberMe,
+                  activeThumbColor: p.cobalt,
+                  title: Text(
+                    'Rester connecté sur cet appareil',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: p.ink,
+                    ),
+                  ),
+                  subtitle: Text(
+                    'Laisse désactivé si ce téléphone est partagé.',
+                    style: TextStyle(fontSize: 12.5, color: p.muted),
+                  ),
+                  onChanged: (val) {
+                    HapticFeedback.selectionClick();
+                    setState(() => _rememberMe = val);
+                  },
+                ),
+                const SizedBox(height: 20),
+                HorizonPressable(
+                  haptic: HorizonHapticKind.light,
+                  onTap: _submitting ? null : _submit,
+                  child: ElevatedButton(
+                    key: const Key('login_submit_button'),
+                    onPressed: _submitting ? null : _submit,
+                    child: _submitting
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.2,
+                              color: Colors.white,
                             ),
-                          ),
-                        ),
-                        validator: (val) {
-                          if (val == null || val.isEmpty) {
-                            return 'Saisis ton mot de passe.';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                      Container(
-                        decoration: BoxDecoration(
-                          color: p.surfaceSubtle,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: p.line, width: 1),
-                        ),
-                        child: SwitchListTile.adaptive(
-                          key: const Key('login_remember_me_switch'),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 2,
-                          ),
-                          value: _rememberMe,
-                          activeThumbColor: p.cobalt,
-                          title: Text(
-                            'Rester connecté sur cet appareil',
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                              color: p.ink,
-                            ),
-                          ),
-                          subtitle: Text(
-                            'Laisse désactivé si ce téléphone est partagé.',
-                            style: TextStyle(fontSize: 12, color: p.muted),
-                          ),
-                          onChanged: (val) {
-                            HapticFeedback.selectionClick();
-                            setState(() => _rememberMe = val);
-                          },
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      HorizonPressable(
-                        haptic: HorizonHapticKind.light,
-                        onTap: _submitting ? null : _submit,
-                        child: ElevatedButton(
-                          key: const Key('login_submit_button'),
-                          onPressed: _submitting ? null : _submit,
-                          child: _submitting
-                              ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2.2,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              : const Text('Se connecter'),
-                        ),
-                      ),
-                    ],
+                          )
+                        : const Text('Se connecter'),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -273,39 +245,29 @@ class _AuthErrorBanner extends StatelessWidget {
     final p = context.palette;
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
         color: p.errorBg,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: p.errorBorder),
+        border: Border(left: BorderSide(color: p.errorFg, width: 2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(Icons.error_outline_rounded, color: p.errorFg, size: 20),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  message,
-                  style: TextStyle(
-                    color: p.errorFg,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
+          Text(
+            message,
+            style: TextStyle(
+              color: p.errorFg,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           if (actionLabel != null && onAction != null) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             TextButton(
               onPressed: onAction,
               style: TextButton.styleFrom(
                 foregroundColor: p.cobalt,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
+                padding: EdgeInsets.zero,
               ),
               child: Text(actionLabel!),
             ),

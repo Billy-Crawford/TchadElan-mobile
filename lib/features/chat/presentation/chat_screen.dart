@@ -663,25 +663,6 @@ class _AiWelcomeView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 6),
-        Row(
-          children: [
-            Image.asset(
-              'assets/images/icon_tchadelan.png',
-              width: 28,
-              height: 28,
-              fit: BoxFit.contain,
-            ),
-            const SizedBox(width: 10),
-            const Expanded(
-              child: HorizonIndexTag(
-                index: 'RAG',
-                label: 'BASE VÉRIFIÉE',
-                accentDot: true,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
         Text(
           'Salam ! Comment puis-je t’aider ?',
           style: atelierSerif(

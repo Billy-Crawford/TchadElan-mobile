@@ -8,12 +8,12 @@ final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
   ThemeModeNotifier.new,
 );
 
-/// Gère le mode d'affichage (Système par défaut, Clair ou Sombre), persisté localement.
+/// Gère le mode d'affichage (Clair par défaut, Sombre ou Système), persisté localement.
 class ThemeModeNotifier extends Notifier<ThemeMode> {
   @override
   ThemeMode build() {
     _hydrate();
-    return ThemeMode.system;
+    return ThemeMode.light;
   }
 
   Future<void> _hydrate() async {
@@ -25,7 +25,7 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
         state = parsed;
       }
     } catch (_) {
-      // Environnement de test sans binding SharedPreferences : garder ThemeMode.system.
+      // Environnement de test sans binding SharedPreferences : garder ThemeMode.light.
     }
   }
 

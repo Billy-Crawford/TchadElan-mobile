@@ -23,4 +23,5 @@ Référence autonome de l'application Flutter TchadElan, validée sur planche vi
 ## 3. Typographie, Boutons & Thème
 - **Titres éditoriaux Serif (`atelierSerif`)** : `Georgia` sur Apple, `serif` (Noto Serif natif) sur Android — 0 Ko de police embarquée.
 - **Boutons compacts (`44px`, `tapTargetSize: padded`, `radius: 22`)** : bouton principal encre pleine (`p.ink` / `p.bg`), secondaire bordé (`p.surface` + `1px p.lineStrong`).
-- **Sélecteur d'apparence (`themeModeProvider`)** : suit le réglage du téléphone par défaut (`ThemeMode.system`), surchargeable dans `ProfileScreen` (`Système` / `Clair` / `Sombre`).
+- **Sélecteur d'apparence (`themeModeProvider`)** : mode **Clair par défaut** (`ThemeMode.light`), bascule vers `Sombre` ou `Système` dans `ProfileScreen`.
+- **Zéro forme décorative IA** : pas de pastilles colorées, pas de carrés d'icônes, pas de formulaires d'authentification enfermés dans des boîtes.

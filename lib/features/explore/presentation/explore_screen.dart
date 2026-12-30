@@ -638,7 +638,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           if (_tab == _ExploreTab.programs)
             for (final program in _programs) ...[
               _AtelierDirectoryCard(
-                dotColor: p.sage,
                 topLeftBadge: program.compatibleSeries.isNotEmpty
                     ? 'Séries ${program.compatibleSeries.join("/")}'
                     : program.level,
@@ -655,7 +654,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           if (_tab == _ExploreTab.careers)
             for (final career in _careers) ...[
               _AtelierDirectoryCard(
-                dotColor: p.cobalt,
                 topLeftBadge: 'Métier',
                 topRightBadge: formatConfidenceLevel(career.confidenceLevel),
                 title: career.title,
@@ -686,7 +684,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             ),
             for (final school in _schools) ...[
               _AtelierDirectoryCard(
-                dotColor: school.isPartner ? p.sage : p.ochre,
                 topLeftBadge: '${formatCity(school.city)}, ${school.country}',
                 topRightBadge: school.isPartner ? 'Partenaire' : 'Non partenaire',
                 highlightRightBadge: school.isPartner,
@@ -711,7 +708,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
 
 class _AtelierDirectoryCard extends StatelessWidget {
   const _AtelierDirectoryCard({
-    required this.dotColor,
     required this.topLeftBadge,
     required this.topRightBadge,
     required this.title,
@@ -721,7 +717,6 @@ class _AtelierDirectoryCard extends StatelessWidget {
     this.highlightRightBadge = false,
   });
 
-  final Color dotColor;
   final String topLeftBadge;
   final String topRightBadge;
   final String title;
@@ -742,13 +737,7 @@ class _AtelierDirectoryCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: 8),
-              if (topLeftBadge.isNotEmpty)
+              if (topLeftBadge.isNotEmpty) ...[
                 Flexible(
                   child: Text(
                     topLeftBadge,
@@ -761,7 +750,8 @@ class _AtelierDirectoryCard extends StatelessWidget {
                     ),
                   ),
                 ),
-              const SizedBox(width: 8),
+                const SizedBox(width: 8),
+              ],
               Flexible(
                 child: HorizonStatusBadge(
                   label: topRightBadge,
