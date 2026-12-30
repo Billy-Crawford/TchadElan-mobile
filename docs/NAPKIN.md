@@ -18,6 +18,7 @@
 2. **Stockage JWT** : uniquement `TokenStorage` (`SecureTokenStorage`), jamais `SharedPreferences`.
 3. **Mineurs & RAG** : consentement parental explicite (`EF-16`), citations + dates visibles sous chaque réponse IA.
 4. **Git** : proposer les commandes `git commit`/`git push`, ne jamais les exécuter automatiquement.
+5. **Raccourci « documenter »** : dès que l'utilisateur dit *« documenter »*, mettre à jour toute la paperasse (`TASKS.md`, `CHANGELOG.md`, `ERRORS.md`, `DECISIONS.md`, `NAPKIN.md`, `DESIGN_SYSTEM.md`).
 
 ## 4. État actuel & Prochaine étape
 - **Mobile V1 (Direction C Atelier + Clair/Sombre)** : refonte éditoriale complète validée sur planche visuelle et par tests (dock Menu modal + pilule IA, thème adaptatif, formatters FR, compatibilité par niveaux, fiches sourcées, Chat robuste, contact neutre).
