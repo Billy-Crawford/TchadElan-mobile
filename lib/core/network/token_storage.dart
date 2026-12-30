@@ -15,7 +15,15 @@ abstract interface class TokenStorage {
 /// Implémentation chiffrée (Android Keystore / iOS Keychain) + mode non-persistant.
 class SecureTokenStorage implements TokenStorage {
   SecureTokenStorage([FlutterSecureStorage? storage])
-      : _storage = storage ?? const FlutterSecureStorage();
+      : _storage = storage ??
+            const FlutterSecureStorage(
+              aOptions: AndroidOptions(
+                resetOnError: true,
+              ),
+              iOptions: IOSOptions(
+                accessibility: KeychainAccessibility.first_unlock_this_device,
+              ),
+            );
 
   static const _accessKey = 'tchadelan_access_token';
   static const _refreshKey = 'tchadelan_refresh_token';
