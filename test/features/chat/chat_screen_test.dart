@@ -273,6 +273,7 @@ void main() {
     failSync = false;
     await tester.tap(find.byKey(const Key('chat_retry_send_button')));
     await tester.pumpAndSettle();
+    expect(find.text('Filières Bac D ?'), findsOneWidget);
     expect(find.textContaining('Réponse récupérée via repli synchrone.'), findsNWidgets(2));
   });
 }

@@ -40,6 +40,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   String? _loadError;
   String? _sendError;
   String? _lastFailedQuestion;
+  String? _lastFailedUserMsgId;
 
   @override
   void initState() {
@@ -103,7 +104,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     });
   }
 
-  Future<void> _sendQuestion([String? preset]) async {
+  Future<void> _sendQuestion([String? preset]) => _submitQuestion(preset);
+
+  Future<void> _submitQuestion(String? preset, {bool isRetry = false}) async {
     final raw = (preset ?? _inputCtrl.text).trim();
     if (raw.length < 2 || _sending || _conversationId == null) {
       if (raw.length < 2 && !_sending) {
@@ -132,11 +135,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       isStreaming: true,
     );
 
+    final prevFailedId = isRetry ? _lastFailedUserMsgId : null;
     setState(() {
       _sending = true;
       _sendError = null;
       _lastFailedQuestion = null;
-      _messages = [..._messages, userMsg, placeholder];
+      _lastFailedUserMsgId = null;
+      final base = prevFailedId == null
+          ? _messages
+          : _messages.where((m) => m.id != prevFailedId);
+      _messages = [...base, userMsg, placeholder];
     });
     _scrollToBottom();
 
@@ -170,6 +178,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         if (!mounted) return;
         setState(() {
           _remainingQuota = syncRes.remainingQuota;
+          _lastFailedUserMsgId = null;
           _messages = _messages
               .map((m) => m.id == assistantId ? syncRes.message : m)
               .toList();
@@ -178,6 +187,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         setState(() {
           _sendError = streamErrorDetail ?? 'Service IA momentanément indisponible.';
           _lastFailedQuestion = raw;
+          _lastFailedUserMsgId = userMsg.id;
         });
       }
     } on ApiException catch (e) {
@@ -187,11 +197,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         setState(() {
           _sendError = e.message;
           _lastFailedQuestion = e.statusCode == 429 ? null : raw;
+          _lastFailedUserMsgId = e.statusCode == 429 ? null : userMsg.id;
           _messages = _messages.where((m) => m.id != assistantId).toList();
         });
       } else {
         await _fallbackSyncAfterStreamError(
           repo: repo,
+          userMsgId: userMsg.id,
           assistantId: assistantId,
           rawQuestion: raw,
           fallbackMessage: e.message,
@@ -200,6 +212,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     } catch (_) {
       await _fallbackSyncAfterStreamError(
         repo: repo,
+        userMsgId: userMsg.id,
         assistantId: assistantId,
         rawQuestion: raw,
         fallbackMessage: 'Connexion interrompue pendant la réponse IA.',
@@ -219,6 +232,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   Future<void> _fallbackSyncAfterStreamError({
     required ChatRepository repo,
+    required String userMsgId,
     required String assistantId,
     required String rawQuestion,
     required String fallbackMessage,
@@ -233,6 +247,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         _remainingQuota = syncRes.remainingQuota;
         _sendError = null;
         _lastFailedQuestion = null;
+        _lastFailedUserMsgId = null;
         _messages = _messages
             .map((m) => m.id == assistantId ? syncRes.message : m)
             .toList();
@@ -243,6 +258,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       setState(() {
         _sendError = syncErr.message;
         _lastFailedQuestion = rawQuestion;
+        _lastFailedUserMsgId = userMsgId;
         _messages = _messages.where((m) => m.id != assistantId).toList();
       });
     } catch (_) {
@@ -251,6 +267,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       setState(() {
         _sendError = fallbackMessage;
         _lastFailedQuestion = rawQuestion;
+        _lastFailedUserMsgId = userMsgId;
         _messages = _messages.where((m) => m.id != assistantId).toList();
       });
     }
@@ -517,7 +534,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         key: const Key('chat_retry_send_button'),
                         onPressed: _sending
                             ? null
-                            : () => _sendQuestion(_lastFailedQuestion),
+                            : () => _submitQuestion(_lastFailedQuestion, isRetry: true),
                         child: const Text('Réessayer'),
                       ),
                     ],
