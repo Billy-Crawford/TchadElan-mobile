@@ -80,6 +80,44 @@ class AuthRepository {
     }
   }
 
+  Future<String> requestPasswordReset(String email) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/api/v1/auth/password-reset/request/',
+        data: {'email': email.trim()},
+      );
+      _logger.info('auth_password_reset_requested', {'status': response.statusCode});
+      return response.data?['detail']?.toString() ??
+          'Si ce compte existe, un code à 6 chiffres vient d’être envoyé.';
+    } on DioException catch (e) {
+      _logger.warning('auth_password_reset_request_failed', {'status': e.response?.statusCode});
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<String> confirmPasswordReset({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/api/v1/auth/password-reset/confirm/',
+        data: {
+          'email': email.trim(),
+          'code': code.trim(),
+          'new_password': newPassword,
+        },
+      );
+      _logger.info('auth_password_reset_confirmed', {'status': response.statusCode});
+      return response.data?['detail']?.toString() ??
+          'Votre mot de passe a été réinitialisé avec succès.';
+    } on DioException catch (e) {
+      _logger.warning('auth_password_reset_confirm_failed', {'status': e.response?.statusCode});
+      throw ApiException.fromDio(e);
+    }
+  }
+
   Future<AuthLoginResult> login({
     required String identifier,
     required String password,

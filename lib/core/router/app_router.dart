@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/application/auth_session_provider.dart';
 import '../../features/auth/presentation/auth_landing_screen.dart';
+import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/verify_email_screen.dart';
@@ -83,6 +84,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'verify-email',
             builder: (context, state) => VerifyEmailScreen(
+              initialEmail: state.uri.queryParameters['email'],
+            ),
+          ),
+          GoRoute(
+            path: 'forgot-password',
+            builder: (context, state) => ForgotPasswordScreen(
               initialEmail: state.uri.queryParameters['email'],
             ),
           ),

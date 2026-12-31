@@ -166,7 +166,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 10),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    key: const Key('login_forgot_password_button'),
+                    onPressed: () {
+                      final emailParam = _identifierCtrl.text.contains('@')
+                          ? '?email=${Uri.encodeComponent(_identifierCtrl.text.trim())}'
+                          : '';
+                      context.push('/auth/forgot-password$emailParam');
+                    },
+                    child: const Text('Mot de passe oublié ?'),
+                  ),
+                ),
+                const SizedBox(height: 4),
                 SwitchListTile.adaptive(
                   key: const Key('login_remember_me_switch'),
                   contentPadding: EdgeInsets.zero,
